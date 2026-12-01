@@ -4,7 +4,9 @@ import { useAuth } from "../hooks/useAuth";
 import { useToast } from "../hooks/useToast";
 import { compressImageFile, fileToUploadableBuffer, formatDateTime, formatINR } from "../lib/utils";
 import { PROPERTY_IMAGES_BUCKET } from "../lib/constants";
-import { User, Users, Image, Camera, Plus } from "lucide-react";
+import { Link } from "react-router-dom";
+import { User, Users, Image, Camera, Plus, Box } from "lucide-react";
+import { layoutByListingId } from "../lib/layouts3d";
 import { Sheet, SheetHeader, Field } from "../components/ui/Sheet";
 import { Button } from "../components/ui/button";
 import { BrandedLoader } from "../components/ui/BrandedLoader";
@@ -82,6 +84,11 @@ export default function Plots() {
                 ))}
               </select>
             </div>
+            {layoutByListingId(selectedListingId) && (
+              <Link to={`/layouts/${layoutByListingId(selectedListingId).key}`} className="h-12 px-4 rounded-full border border-violet-200 bg-white text-violet-700 text-sm font-semibold inline-flex items-center gap-1.5 shrink-0 no-underline">
+                <Box className="w-4 h-4" /> 3D Map
+              </Link>
+            )}
             {isAdmin && (
               <button
                 onClick={() => setBulkAddOpen(true)}

@@ -7,6 +7,8 @@ import NotificationBell from "./NotificationBell";
 import { NotificationOpenerProvider } from "./NotificationOpener";
 import BottomNav, { TABS } from "./BottomNav";
 import CallOutcomeWatcher from "./leads/CallOutcomeWatcher";
+import { AttendanceProvider } from "../hooks/useAttendance";
+import AttendancePrompt from "./attendance/AttendancePrompt";
 import { NAV_LINKS as LINKS } from "../lib/navLinks";
 import { EXTRA_LABELS, activeTab } from "../lib/menuConfig";
 
@@ -128,6 +130,7 @@ function LayoutInner() {
 
       {/* counts every tap on a lead's Call button, wherever it is in the app */}
       <CallOutcomeWatcher />
+      <AttendancePrompt />
 
       <BottomNav pathname={path} taskCount={taskCount} />
     </div>
@@ -138,7 +141,9 @@ export default function Layout() {
   return (
     <TaskCountsProvider>
       <NotificationOpenerProvider>
-        <LayoutInner />
+        <AttendanceProvider>
+          <LayoutInner />
+        </AttendanceProvider>
       </NotificationOpenerProvider>
     </TaskCountsProvider>
   );

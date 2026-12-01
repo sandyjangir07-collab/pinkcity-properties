@@ -28,6 +28,22 @@ approve/reject behavior should match exactly.
 - **Admin: Pending Approvals** — profile approvals + hierarchy requests in one queue.
 - **Admin: Commission Slabs** — create/deactivate ₹-per-Gaj slabs.
 
+- **Attendance** *(new)* — automatic, geofenced attendance (`/attendance`, Home card). While the
+  app is open it compares the phone's location with the work locations (`office_locations`):
+  inside one = present (no button); outside for 10+ minutes after being in = check-out. The
+  database trigger re-checks the distance, stamps its own clock and refuses anything outside
+  the fence. Admin sees today's board, a monthly report (CSV) and manages the work locations.
+  Limits: a web app can only read location while it is open; it can't detect a fake-GPS app.
+
+- **3D Layouts** *(new)* — Menu → Property Inventory → 3D Layouts (also a "3D Map" button on
+  Listings and Plots & Tokens). Opens the interactive 3D plot map inside the app and lets an
+  associate share it. The map itself is the public website's page (`/layouts/<project>.html`, one
+  copy for the app and for clients). Shared links open `pinkcityproperties.com/listing/<id>/plot-map`
+  with `?a=<associate share code>`, so the client (no login, no app) sees that associate's name and
+  number and the WhatsApp button goes to them; `?plot=N` opens a specific plot. To add another
+  project: add it to `src/lib/layouts3d.js` and to `lib/plotLayouts.js` on the website.
+  **Deploy the website first** (the app loads the map from it).
+
 ## Not carried over yet
 
 - Employee-specific push notifications (`employee_notifications` table + `send-push`

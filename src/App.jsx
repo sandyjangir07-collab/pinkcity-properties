@@ -20,6 +20,8 @@ import Approvals from "./pages/Approvals";
 import CommissionSlabs from "./pages/CommissionSlabs";
 import Sales from "./pages/Sales";
 import Tasks from "./pages/Tasks";
+import Attendance from "./pages/Attendance";
+import Layouts3D from "./pages/Layouts3D";
 import Menu from "./pages/Menu";
 import Commissions from "./pages/Commissions";
 import ResalePlots from "./pages/ResalePlots";
@@ -50,6 +52,7 @@ export default function App() {
               <Route path="/menu" element={<Menu />} />
               <Route path="/team" element={<Directory />} />
               <Route path="/today" element={<Today />} />
+              <Route path="/attendance" element={<Attendance />} />
               <Route path="/calls" element={<Calls />} />
               <Route path="/schedule" element={<Schedule />} />
               <Route path="/quotation" element={<Quotation />} />
@@ -73,6 +76,8 @@ export default function App() {
               <Route path="/leads" element={<Leads />} />
               <Route path="/listings" element={<Listings />} />
               <Route path="/plots" element={<Plots />} />
+              <Route path="/layouts" element={<Layouts3D />} />
+              <Route path="/layouts/:layoutKey" element={<Layouts3D />} />
               <Route path="/resale" element={<ResalePlots />} />
               <Route
                 path="/resale/new"
@@ -123,7 +128,7 @@ export default function App() {
                   </RequireAdmin>
                 }
               />
-              {/* Old or mistyped addresses (e.g. a saved /attendance shortcut) land on Home, not a blank page */}
+              {/* Old or mistyped addresses land on Home, not a blank page */}
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Routes>

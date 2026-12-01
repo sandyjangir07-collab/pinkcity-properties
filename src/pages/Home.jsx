@@ -8,6 +8,7 @@ import { actionItems } from "../lib/taskItems";
 import NotRegistered from "./NotRegistered";
 import PendingApprovalNotice from "./PendingApprovalNotice";
 import MySalesCard from "../components/sales/MySalesCard";
+import AttendanceCard from "../components/attendance/AttendanceCard";
 import { BrandedLoader } from "../components/ui/BrandedLoader";
 
 // The four shortcuts for daily sales work, in the approved design's colours.
@@ -94,6 +95,8 @@ function Dashboard() {
             )
           )}
         </div>
+
+        <AttendanceCard />
 
         {total > 0 && (
           <Link to="/tasks" className="mt-4 flex items-center gap-3 rounded-[22px] border border-ochre/35 bg-ochre/10 p-4 transition-transform active:scale-[0.99]">

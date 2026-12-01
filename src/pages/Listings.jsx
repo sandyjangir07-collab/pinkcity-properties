@@ -5,7 +5,8 @@ import { sb } from "../lib/supabase";
 import { useAuth } from "../hooks/useAuth";
 import { useToast } from "../hooks/useToast";
 import { TYPE_LABEL, EMOJI } from "../lib/listingConstants";
-import { Phone, Building2, MapPin, ExternalLink } from "lucide-react";
+import { Phone, Building2, MapPin, ExternalLink, Box } from "lucide-react";
+import { layoutByListingId } from "../lib/layouts3d";
 import { Button } from "../components/ui/button";
 import { Camera } from "lucide-react";
 import { Pill, StatCard } from "../components/ui/primitives";
@@ -157,6 +158,9 @@ function ListingCard({ listing: l, index, isAdmin, onEdit, onApprove, onReject, 
           )}
           {l.status === "active" && (
             <button onClick={onLogVisit} className="text-xs font-medium text-jali border border-jali/30 rounded-full px-3 py-1.5 inline-flex items-center gap-1.5"><MapPin className="w-3 h-3" /> Log Visit</button>
+          )}
+          {l.status === "active" && layoutByListingId(l.id) && (
+            <Link to={`/layouts/${layoutByListingId(l.id).key}`} className="text-xs font-medium text-violet-700 border border-violet-200 rounded-full px-3 py-1.5 no-underline inline-flex items-center gap-1.5"><Box className="w-3 h-3" /> 3D Map</Link>
           )}
           {l.type === "colony" && (
             <Link to="/plots" className="text-xs font-medium text-stone-600 border border-stone-200 rounded-full px-3 py-1.5 no-underline inline-flex items-center gap-1.5"><Building2 className="w-3 h-3" /> Manage Availability</Link>
