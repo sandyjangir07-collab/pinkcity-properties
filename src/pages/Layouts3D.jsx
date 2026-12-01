@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { Box, Share2, Link2, Copy, ExternalLink, MessageCircle, ChevronRight } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
@@ -65,10 +65,34 @@ function LayoutViewer({ layout }) {
   const { employee, profile } = useAuth();
   const [shareOpen, setShareOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [full, setFull] = useState(false);
+  const frameRef = useRef(null);
   const code = employee?.share_code || "";
   const link = publicMapUrl(layout, code);
   const contactName = employee?.full_name || profile?.full_name || "";
   const contactPhone = employee?.mobile || "";
+
+  // The map asks to fill the whole screen (iPhone has no real full screen for a frame, so the
+  // frame is stretched over the app instead). Only the map's own window may ask.
+  useEffect(() => {
+    function onMsg(e) {
+      if (e.source !== frameRef.current?.contentWindow || e.data?.kd !== "fs") return;
+      setFull(!!e.data.on);
+      e.source.postMessage({ kd: "fs-ack", on: !!e.data.on }, "*");
+    }
+    function onKey(e) {
+      if (e.key === "Escape") {
+        setFull(false);
+        frameRef.current?.contentWindow?.postMessage({ kd: "fs-exit" }, "*");
+      }
+    }
+    window.addEventListener("message", onMsg);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("message", onMsg);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, []);
 
   return (
     <div className="px-4 pt-1 pb-2 max-w-6xl mx-auto">
@@ -84,11 +108,15 @@ function LayoutViewer({ layout }) {
           <Share2 className="h-4 w-4" /> Share
         </button>
       </div>
-      <div className="relative overflow-hidden rounded-2xl border border-ink/10 bg-white" style={{ height: "max(420px, calc(100dvh - 268px))" }}>
+      <div
+        className={full ? "bg-white" : "relative overflow-hidden rounded-2xl border border-ink/10 bg-white"}
+        style={full ? { position: "fixed", left: 0, top: 0, width: "100%", height: "100dvh", zIndex: 100 } : { height: "max(420px, calc(100dvh - 268px))" }}
+      >
         {!loaded && <div className="absolute inset-0 flex items-center justify-center text-sm text-ink/40">Loading the 3D map…</div>}
         <iframe
           src={viewerSrc(layout, code)}
           title={`${layout.name} 3D plot map`}
+          ref={frameRef}
           onLoad={() => setLoaded(true)}
           allow="fullscreen"
           className="relative block h-full w-full"
