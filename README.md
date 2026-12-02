@@ -40,7 +40,8 @@ approve/reject behavior should match exactly.
   associate share it. The map itself is the public website's page (`/layouts/<project>.html`, one
   copy for the app and for clients). Shared links open `pinkcityproperties.com/listing/<id>/plot-map`
   with `?a=<associate share code>`, so the client (no login, no app) sees that associate's name and
-  number and the WhatsApp button goes to them; `?plot=N` opens a specific plot. To add another
+  number and the WhatsApp button goes to them; `?plot=N` opens a specific plot. Maps so far: Kailash Dham and Gulab Vihar III (its listing is saved as *pending*, so it stays
+  off the public site until you set it active). To add another
   project: add it to `src/lib/layouts3d.js` and to `lib/plotLayouts.js` on the website.
   **Deploy the website first** (the app loads the map from it).
 

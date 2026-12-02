@@ -11,6 +11,13 @@ export const LAYOUTS_3D = [
     area: "Village Keshyawala, near Muhana Mandi, Ring Road, Sanganer, Jaipur",
     viewer: "/layouts/kailash-dham.html",
   },
+  {
+    key: "gulab-vihar-3",
+    listingId: "e1436121-d3f6-4038-bd09-234002ba6a37",
+    name: "Gulab Vihar III",
+    area: "Village Peepla Bharatsingh, Tehsil Sanganer, Jaipur",
+    viewer: "/layouts/gulab-vihar-3.html",
+  },
 ];
 
 export const layoutByKey = (key) => LAYOUTS_3D.find((l) => l.key === key) || null;
