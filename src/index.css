@@ -189,3 +189,8 @@ img { max-width: 100%; display: block; }
 .timeline-meta { font-size: 11px; color: var(--muted-foreground); margin-top: 3px; }
 .crm-filter-bar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
 .crm-filter-bar select, .crm-filter-bar input { max-width: 220px; }
+
+/* ── phone fit: nothing may push a screen wider than the phone ── */
+html, body { overflow-x: clip; max-width: 100%; }
+/* a plain .grid with no column utility would size to its widest (no-wrap) child; make it one flexible column */
+.grid:not([class*="grid-cols"]):not([class*="grid-flow"]) { grid-template-columns: minmax(0, 1fr); }

@@ -39,7 +39,7 @@ function LayoutInner() {
   const active = activeTab(path);
 
   return (
-    <div className={`relative min-h-screen ${path === "/" ? "bg-cream" : "bg-sand"} text-ink font-sans`}>
+    <div className={`relative min-h-screen overflow-x-clip ${path === "/" ? "bg-cream" : "bg-sand"} text-ink font-sans`}>
       {/* Ambient background texture — subtle jali + soft color glows, sitewide */}
       <div className="fixed inset-0 pointer-events-none opacity-[0.035] text-stone-600 -z-10">
         <JaliPattern id="app-jali" />
@@ -47,7 +47,7 @@ function LayoutInner() {
       <div className="fixed -top-32 -right-32 w-[380px] h-[380px] rounded-full bg-gradient-to-br from-stone-400/[0.10] to-transparent blur-3xl pointer-events-none -z-10" />
       <div className="fixed bottom-0 -left-24 w-[340px] h-[340px] rounded-full bg-gradient-to-tr from-jali/[0.08] to-transparent blur-3xl pointer-events-none -z-10" />
 
-      <header className={`sticky top-0 z-40 ${path === "/" ? "bg-cream/80" : "bg-sand/80"} backdrop-blur-md px-4 pt-4 pb-2`}>
+      <header className={`sticky top-0 z-40 ${path === "/" ? "bg-cream/80" : "bg-sand/80"} backdrop-blur-md px-5 pt-4 pb-2`}>
         <div className="flex items-center gap-3 rounded-full border border-ink/[0.06] bg-white px-3 py-2.5 shadow-soft">
           <a
             href={PUBLIC_SITE_URL}

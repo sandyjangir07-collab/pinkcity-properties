@@ -65,7 +65,7 @@ export default function Schedule() {
   const rest = (visits || []).filter((v) => v.visit_date !== today);
 
   return (
-    <div className="max-w-3xl mx-auto px-5 py-10">
+    <div className="max-w-3xl mx-auto px-5 py-8">
       <div className="text-xs font-medium tracking-widest2 uppercase text-stone-500 mb-3">Site Visits</div>
       <div className="flex items-center justify-between flex-wrap gap-3 mb-6">
         <h1 className="font-display text-[28px] text-ink">Visit Calendar</h1>

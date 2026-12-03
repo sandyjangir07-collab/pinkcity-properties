@@ -23,6 +23,7 @@ export default function BottomNav({ pathname, taskCount }) {
           const isMenu = id === "menu";
           return (
             <Link key={id} to={to} aria-current={on ? "page" : undefined} className="relative flex min-h-[56px] flex-col items-center justify-start gap-1 rounded-2xl transition-transform active:scale-95">
+              <span className="flex h-10 items-center justify-center">
               <span
                 className={`relative flex items-center justify-center transition-colors ${
                   isMenu
@@ -34,6 +35,7 @@ export default function BottomNav({ pathname, taskCount }) {
                 {id === "tasks" && taskCount > 0 && (
                   <span className="absolute -right-0.5 -top-1 min-w-[18px] rounded-full bg-ochre px-1 text-center text-[10px] font-bold leading-[18px] text-ink ring-2 ring-white">{badgeText(taskCount)}</span>
                 )}
+              </span>
               </span>
               <span className={`text-[11.5px] font-semibold ${on ? "text-crimson" : "text-[#6F6665]"}`}>{label}</span>
             </Link>

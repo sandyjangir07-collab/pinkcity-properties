@@ -23,8 +23,8 @@ export default function Menu() {
         <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/35" />
         <input
           type="search"
-          className="field-input !min-h-[52px] !pl-11 !pr-11 !text-[15px]"
-          placeholder="Search modules — e.g. payout, token, brochure"
+          className="field-input !min-h-[52px] !pl-11 !pr-11 !text-[15px] truncate"
+          placeholder="Search — payout, token, brochure"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           aria-label="Search modules"
@@ -55,7 +55,7 @@ export default function Menu() {
               </div>
               <span className="h-px flex-1 -translate-y-0.5 bg-gradient-to-r from-ink/10 to-transparent" />
             </div>
-            <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+            <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {c.items.map((m) => (
                 <Link
                   key={m.to}
@@ -67,7 +67,7 @@ export default function Menu() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[14.5px] font-semibold text-ink">{m.label}</span>
-                    <span className="block truncate text-[12px] text-ink/45">{m.desc}</span>
+                    <span className="line-clamp-2 text-[12px] leading-snug text-ink/45">{m.desc}</span>
                   </span>
                   <ChevronRight className="h-4 w-4 shrink-0 text-ink/25" />
                 </Link>

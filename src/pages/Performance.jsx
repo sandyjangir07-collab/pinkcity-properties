@@ -79,7 +79,7 @@ export default function Performance() {
   const detail = detailId && members ? members.find(([id]) => id === detailId) : null;
 
   return (
-    <div className="max-w-4xl mx-auto px-5 py-10">
+    <div className="max-w-4xl mx-auto px-5 py-8">
       <div className="text-xs font-medium tracking-widest2 uppercase text-stone-500 mb-3">Admin</div>
       <h1 className="font-display text-[28px] text-ink mb-2">Performance</h1>
       <p className="text-ink/50 text-sm mb-8">Team activity across listings, leads, and site visits.</p>

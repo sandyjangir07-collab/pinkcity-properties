@@ -78,7 +78,7 @@ export default function Commissions() {
   if (data === null) return <div className="mx-auto flex max-w-6xl justify-center px-5 py-24"><BrandedLoader size={24} /></div>;
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-4xl px-5 py-8 sm:px-6">
       <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-stone-600">Admin Panel</div>
       <h1 className="mt-2 font-display text-[34px] font-semibold leading-[0.98] tracking-tight text-ink">Commissions</h1>
       <p className="mt-2 text-[13.5px] text-ink/50">What each associate has earned, what you've paid, and what's still due.</p>

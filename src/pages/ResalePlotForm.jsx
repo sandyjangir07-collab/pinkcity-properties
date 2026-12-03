@@ -185,7 +185,7 @@ export default function ResalePlotForm() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
+    <div className="mx-auto max-w-2xl px-5 py-8 sm:px-6">
       <Link to={editing ? `/resale/${id}` : "/resale"} className="inline-flex min-h-[44px] items-center gap-1.5 text-[13.5px] font-semibold text-stone-700">
         <ArrowLeft className="h-4 w-4" /> {editing ? "Back to listing" : "Plots for Resale"}
       </Link>
