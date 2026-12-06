@@ -15,7 +15,7 @@ export default function Menu() {
 
   return (
     <div className="mx-auto max-w-2xl px-5 py-8">
-      <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-stone-600">PinkCity Properties &amp; Consultants</div>
+      <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-stone-600">PinkCity Real Estate</div>
       <h1 className="mt-2 font-display text-[34px] font-semibold leading-[0.98] tracking-tight text-ink">Menu</h1>
       <p className="mt-2.5 text-[13.5px] text-ink/50">All {total} modules, grouped by what you're doing.</p>
 

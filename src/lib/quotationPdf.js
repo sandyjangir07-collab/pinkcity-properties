@@ -96,9 +96,7 @@ export async function downloadQuotationPDF(q, preparedByName) {
     doc.text(str, sx, y + 12, { charSpace: 0.6 });
     sx += doc.getTextWidth(str) + str.length * 0.6;
   };
-  seg("PROPERTIES ", [140, 140, 140]);
-  seg("&", brandPink);
-  seg(" CONSULTANTS", [140, 140, 140]);
+  seg("REAL ESTATE", [140, 140, 140]);
 
   doc.setDrawColor(230, 220, 210);
   doc.line(margin, y + 28, pageWidth - margin, y + 28);
@@ -196,7 +194,7 @@ export async function downloadQuotationPDF(q, preparedByName) {
   doc.setTextColor(90, 90, 90);
   doc.text("Prepared by: " + (q.created_by_name || preparedByName || ""), margin, y);
   y += 15;
-  doc.text("PinkCity Properties  ·  pinkcityproperties.com", margin, y);
+  doc.text("PinkCity Real Estate  ·  pinkcityproperties.com", margin, y);
 
   const filename = "Quotation-" + (q.plot_no || "plot") + ".pdf";
   const pdfBlob = doc.output("blob");

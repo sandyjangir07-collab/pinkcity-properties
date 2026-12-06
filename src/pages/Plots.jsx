@@ -62,7 +62,7 @@ export default function Plots() {
 
   return (
     <div className="max-w-3xl mx-auto px-5 py-8">
-      <div className="text-xs font-medium tracking-widest2 uppercase text-stone-500 mb-3">PinkCity Properties</div>
+      <div className="text-xs font-medium tracking-widest2 uppercase text-stone-500 mb-3">PinkCity Real Estate</div>
       <h1 className="font-display text-[28px] text-ink mb-2">Plots &amp; Tokens</h1>
       <p className="text-ink/50 text-sm mb-8">
         {isAdmin ? "Tap a green plot to submit a token, or a yellow plot to review one." : "Tap a green plot to submit a token for it."}
@@ -231,7 +231,7 @@ function SubmitTokenModal({ target, onClose, profile, onSubmitted }) {
         <div className="w-20 h-20 mx-auto rounded-[26px] bg-stone-600 shadow-[0_10px_24px_-8px_rgba(196,56,104,0.45)] flex items-center justify-center">
           <img src="/logo.png" alt="" width={44} height={44} className="object-contain" onError={(e) => (e.currentTarget.style.display = "none")} />
         </div>
-        <div className="mt-3.5 text-[11px] font-semibold tracking-widest2 uppercase text-stone-500">PinkCity Properties</div>
+        <div className="mt-3.5 text-[11px] font-semibold tracking-widest2 uppercase text-stone-500">PinkCity Real Estate</div>
         <div className="font-display text-2xl text-ink mt-1.5">Token Submission</div>
         <div className="text-sm text-ink/50 mt-1">Share the Client &amp; Associate Name and Payment Proof</div>
       </div>

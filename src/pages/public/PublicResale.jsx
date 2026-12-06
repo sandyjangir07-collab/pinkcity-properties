@@ -14,7 +14,7 @@ const PAGE = 24;
 // that only ever returns property facts, never owner details.
 export default function PublicResale() {
   const { search } = useLocation(); // keeps ?a=<associate> on every link
-  usePageTitle("Resale Plots in Jaipur — PinkCity Properties & Consultants", "Resale plots in Jaipur with clear pricing, plot sizes and site plans from PinkCity Properties & Consultants.");
+  usePageTitle("Resale Plots in Jaipur — PinkCity Real Estate", "Resale plots in Jaipur with clear pricing, plot sizes and site plans from PinkCity Real Estate.");
   const [plots, setPlots] = useState(null);
   const [error, setError] = useState("");
   const [q, setQ] = useState("");

@@ -66,7 +66,7 @@ Follow-up date: ${lead.follow_up_date || "—"}
 Conversation notes (oldest to newest):
 ${timelineText}`;
 
-    const prompt = `You are a real estate sales assistant for PinkCity Properties in Jaipur, India. Based ONLY on the lead information and conversation notes below, respond with a JSON object with exactly these three keys:
+    const prompt = `You are a real estate sales assistant for PinkCity Real Estate in Jaipur, India. Based ONLY on the lead information and conversation notes below, respond with a JSON object with exactly these three keys:
 - "next_move": 2-3 sentences on the single best next action to take with this specific client, grounded in what they've actually said or done.
 - "objections": an array of short strings, each naming a hesitation or objection this client has actually raised in the notes, paired with a brief suggestion for addressing it. If none are evident, return an empty array — do not invent any.
 - "summary": a 2-3 sentence plain-language summary of the conversation so far, written for a teammate picking up this lead cold.

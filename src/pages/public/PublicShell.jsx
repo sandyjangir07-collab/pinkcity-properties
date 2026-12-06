@@ -29,7 +29,7 @@ export default function PublicShell({ children, search = "" }) {
             </span>
             <span className="min-w-0 leading-tight">
               <span className="block truncate font-display text-[16px] font-semibold">PinkCity<span className="text-crimson">.</span></span>
-              <span className="block truncate text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ink/45">Properties &amp; Consultants</span>
+              <span className="block truncate text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ink/45">Real Estate</span>
             </span>
           </Link>
           <a href={`tel:${COMPANY_PHONE}`} className="ml-auto inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-crimson px-4 text-[13px] font-semibold text-white active:scale-95">

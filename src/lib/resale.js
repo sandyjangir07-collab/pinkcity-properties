@@ -51,7 +51,7 @@ export const fileExt = (name) => (String(name || "").split(".").pop() || "bin").
 export function shareText(p, opts = {}) {
   const { link, contactName, contactPhone } = opts;
   return [
-    "PinkCity Properties & Consultants",
+    "PinkCity Real Estate",
     `${p.scheme} — Plot ${p.plot_number}`,
     p.location,
     "",
@@ -154,7 +154,7 @@ export function chunk(arr, n) {
 }
 
 // ---------- Public links ----------
-export const COMPANY_NAME = "PinkCity Properties & Consultants";
+export const COMPANY_NAME = "PinkCity Real Estate";
 export const COMPANY_PHONE = "+919358830405";
 export const COMPANY_PHONE_SHOWN = "+91 93588 30405";
 

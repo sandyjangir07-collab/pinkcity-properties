@@ -60,7 +60,7 @@ export async function drawShareCard(plot, { contactName, contactPhone, link } = 
   ctx.fillText("PinkCity", logo ? 160 : 56, 88);
   ctx.font = `500 24px ${SANS}`;
   ctx.fillStyle = "rgba(255,255,255,.8)";
-  ctx.fillText("Properties & Consultants", logo ? 160 : 56, 124);
+  ctx.fillText("Real Estate", logo ? 160 : 56, 124);
 
   const st = RESALE_STATUS[plot.status] || RESALE_STATUS.available;
   ctx.font = `800 22px ${SANS}`;

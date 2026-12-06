@@ -58,7 +58,7 @@ export default function Login() {
           <a href={PUBLIC_SITE_URL} className="inline-flex w-14 h-14 rounded-full bg-stone-600 items-center justify-center mx-auto mb-4 p-2.5 shadow-[0_8px_20px_-6px_rgba(196,56,104,0.5)] active:scale-90 transition-transform" title="Go to website">
             <img src="/logo.png" alt="" className="w-full h-full object-contain" onError={(e) => (e.currentTarget.style.display = "none")} />
           </a>
-          <div className="text-xs font-medium tracking-widest2 uppercase text-stone-500 mb-1.5">PinkCity Properties</div>
+          <div className="text-xs font-medium tracking-widest2 uppercase text-stone-500 mb-1.5">PinkCity Real Estate</div>
           <div className="font-display text-2xl text-ink">Team Sign In</div>
         </div>
 

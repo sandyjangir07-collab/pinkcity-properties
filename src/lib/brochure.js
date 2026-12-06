@@ -46,7 +46,7 @@ export async function createBrochure(plot, opts = {}, deps = {}) {
   doc.setTextColor(255, 255, 255);
   doc.setFont("NotoSans", "bold");
   doc.setFontSize(17);
-  text("PinkCity Properties & Consultants", M + 62, 43);
+  text("PinkCity Real Estate", M + 62, 43);
   doc.setFont("NotoSans", "normal");
   doc.setFontSize(9.5);
   doc.setTextColor(255, 226, 235);
@@ -227,7 +227,7 @@ export async function createBrochure(plot, opts = {}, deps = {}) {
       doc.setFont("NotoSans", "bold");
       doc.setFontSize(12);
       doc.setTextColor(255, 255, 255);
-      text("PinkCity Properties & Consultants", M, 26);
+      text("PinkCity Real Estate", M, 26);
       doc.setFont("NotoSans", "normal");
       doc.setFontSize(10);
       const more = plan.total > 1 ? `  ·  page ${i + 1} of ${plan.total}` : "";

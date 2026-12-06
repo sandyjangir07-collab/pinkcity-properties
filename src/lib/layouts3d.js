@@ -39,7 +39,7 @@ export function viewerSrc(layout, ref) {
 
 export function mapShareText(layout, link, { contactName, contactPhone } = {}) {
   return [
-    "PinkCity Properties & Consultants",
+    "PinkCity Real Estate",
     `${layout.name} — see every plot in 3D with its size, area and live availability:`,
     link,
     contactName ? "" : null,

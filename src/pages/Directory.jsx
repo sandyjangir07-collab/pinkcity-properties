@@ -112,7 +112,7 @@ export default function Directory() {
 
   return (
     <div className="max-w-3xl mx-auto px-5 py-8">
-      <div className="text-[11px] font-semibold tracking-widest2 uppercase text-stone-500 mb-3">PinkCity Properties</div>
+      <div className="text-[11px] font-semibold tracking-widest2 uppercase text-stone-500 mb-3">PinkCity Real Estate</div>
       <h1 className="font-display text-[32px] leading-[1.05] text-ink mb-2">Team Directory</h1>
       <p className="text-[13.5px] text-ink/50 mb-8">Employees, hierarchy, documents and commission — all in one place.</p>
 

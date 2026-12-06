@@ -121,7 +121,7 @@ export default function Quotation() {
 
   return (
     <div className="max-w-2xl mx-auto px-5 py-8">
-      <div className="text-xs font-medium tracking-widest2 uppercase text-stone-500 mb-3">PinkCity Properties</div>
+      <div className="text-xs font-medium tracking-widest2 uppercase text-stone-500 mb-3">PinkCity Real Estate</div>
       <h1 className="font-display text-[28px] text-ink mb-2">Quotation Builder</h1>
       <p className="text-ink/50 text-sm mb-8">Build a plot quotation, download it as a branded PDF, or share it on WhatsApp.</p>
 

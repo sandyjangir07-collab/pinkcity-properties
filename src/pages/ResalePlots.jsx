@@ -215,7 +215,7 @@ export default function ResalePlots() {
     <div className={`mx-auto max-w-6xl px-4 py-10 sm:px-6 ${selectMode ? "pb-44" : ""}`}>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-stone-600">PinkCity Properties &amp; Consultants</div>
+          <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-stone-600">PinkCity Real Estate</div>
           <h1 className="mt-2 font-display text-[32px] font-semibold leading-[0.98] tracking-tight text-ink">Plots for Resale</h1>
           <p className="mt-2 text-[14px] text-ink/50">Find available resale inventory</p>
         </div>

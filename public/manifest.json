@@ -1,7 +1,7 @@
 {
   "name": "PinkCity Team CRM",
   "short_name": "PinkCity CRM",
-  "description": "PinkCity Properties internal CRM — leads, listings, sales, and team management.",
+  "description": "PinkCity Real Estate internal CRM — leads, listings, sales, and team management.",
   "start_url": "/",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],

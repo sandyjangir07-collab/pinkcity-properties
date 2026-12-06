@@ -87,7 +87,7 @@ export default function PublicPlot() {
   const [enquire, setEnquire] = useState(false);
 
   const plot = data?.plot;
-  usePageTitle(plot ? `${plot.scheme} Plot ${plot.plot_number}, ${plot.location} — PinkCity Properties` : "Resale plot — PinkCity Properties", plot ? `${formatGaj(plot.area_gaj)} plot in ${plot.scheme}, ${plot.location}. Total demand ${formatINR(plot.total_demand)}.` : undefined);
+  usePageTitle(plot ? `${plot.scheme} Plot ${plot.plot_number}, ${plot.location} — PinkCity Real Estate` : "Resale plot — PinkCity Real Estate", plot ? `${formatGaj(plot.area_gaj)} plot in ${plot.scheme}, ${plot.location}. Total demand ${formatINR(plot.total_demand)}.` : undefined);
 
   useEffect(() => {
     let cancelled = false;
@@ -175,7 +175,7 @@ export default function PublicPlot() {
           <div className="rounded-[22px] border border-ink/[0.06] bg-white p-5 shadow-soft">
             <div className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-ink/40">{agent ? "Your contact" : "Talk to us"}</div>
             <div className="mt-1.5 font-display text-[21px] font-semibold leading-tight">{contactName}</div>
-            {agent && <div className="text-[12.5px] text-ink/45">PinkCity Properties &amp; Consultants</div>}
+            {agent && <div className="text-[12.5px] text-ink/45">PinkCity Real Estate</div>}
             <a href={`tel:${contactPhone}`} className="mt-1 block text-[15px] font-semibold text-crimson">{contactShown}</a>
             <div className="mt-4 grid gap-2.5">
               <a href={`tel:${contactPhone}`} className="flex min-h-[50px] items-center justify-center gap-2 rounded-full bg-crimson text-[14.5px] font-semibold text-white active:scale-[0.98]"><Phone className="h-4 w-4" /> Call now</a>
