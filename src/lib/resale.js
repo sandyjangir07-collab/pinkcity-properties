@@ -44,6 +44,46 @@ export function formatGaj(n) {
   return `${(Number(n) || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })} Gaj`;
 }
 
+// ---------- Units: Gaj is the house unit; anything typed in metres or feet is converted ----------
+const SQM_TO_GAJ = 1.19599; // 1 sq m = 1.19599 sq yd (Gaj)
+const FT_PER_M = 3.28084;
+export const AREA_UNITS = [
+  { id: "gaj", label: "Gaj" },
+  { id: "sq_ft", label: "Sq ft" },
+  { id: "sq_m", label: "Sq m" },
+];
+export const DIM_UNITS = [
+  { id: "ft", label: "Feet", short: "ft", perFoot: 1 },
+  { id: "m", label: "Metres", short: "m", perFoot: 1 / FT_PER_M },
+];
+export const round2 = (n) => Math.round(n * 100) / 100;
+export function areaToGaj(value, unit) {
+  const v = Number(value);
+  if (!(v > 0)) return null;
+  if (unit === "sq_ft") return v / 9;
+  if (unit === "sq_m") return v * SQM_TO_GAJ;
+  return v;
+}
+// "20 x 45", "20 × 45 ft", "6 x 13.7 m": returns { l, w, unit } or null when it isn't a plain size.
+const UNIT_WORDS = { ft: "ft", feet: "ft", foot: "ft", "'": "ft", m: "m", mtr: "m", mtrs: "m", meter: "m", meters: "m", metre: "m", metres: "m" };
+export function parseDims(text, defaultUnit = "ft") {
+  const m = String(text || "").trim().match(/^(\d+(?:\.\d+)?)\s*(?:x|×|\*|by)\s*(\d+(?:\.\d+)?)\s*([a-z']*)\.?$/i);
+  if (!m) return null;
+  const word = m[3].toLowerCase();
+  if (word && !UNIT_WORDS[word]) return null;
+  const l = Number(m[1]), w = Number(m[2]);
+  if (!(l > 0) || !(w > 0)) return null;
+  return { l, w, unit: word ? UNIT_WORDS[word] : defaultUnit, explicit: !!word };
+}
+const feetOf = (n, unit) => (unit === "m" ? n * FT_PER_M : n);
+export const dimsAreaGaj = (d) => (feetOf(d.l, d.unit) * feetOf(d.w, d.unit)) / 9;
+const trim1 = (n) => String(Math.round(n * 10) / 10);
+// Plot sizes are kept in feet, the way they are quoted in Jaipur.
+export const dimsInFeetText = (d) => `${trim1(feetOf(d.l, d.unit))} × ${trim1(feetOf(d.w, d.unit))} ft`;
+
+// The picture used as a listing's thumbnail: the small preview if there is one, else an image plan itself.
+export const thumbPathOf = (p) => p.site_plan_thumb_path || (isImagePath(p.site_plan_path) ? p.site_plan_path : null);
+
 export const isImagePath = (p) => /\.(png|jpe?g|webp)$/i.test(p || "");
 export const fileExt = (name) => (String(name || "").split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "");
 

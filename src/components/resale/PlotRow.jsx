@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Star, Globe, Check, Share2 } from "lucide-react";
+import { Star, Globe, Check, Share2, Map as MapIcon } from "lucide-react";
 import { formatINR } from "../../lib/utils";
 import { RESALE_STATUS, formatGaj, isStale, confirmLabel } from "../../lib/resale";
 
 // A compact line for the inventory list. Admins can change status and rate, star a plot,
 // switch it public, or re-confirm it right here, without opening the plot.
-export default function PlotRow({ plot: p, isAdmin, selectMode, selected, onToggle, onPatch, onShare }) {
+export default function PlotRow({ plot: p, thumb, isAdmin, selectMode, selected, onToggle, onPatch, onShare }) {
   const [rate, setRate] = useState(String(p.rate_per_gaj ?? ""));
   const [lastRate, setLastRate] = useState(p.rate_per_gaj);
   if (p.rate_per_gaj !== lastRate) {
@@ -25,11 +25,14 @@ export default function PlotRow({ plot: p, isAdmin, selectMode, selected, onTogg
   const iconBtn = "flex h-9 w-9 items-center justify-center rounded-full border transition active:scale-90";
 
   return (
-    <div className={`rounded-2xl border bg-surface px-3.5 py-3 shadow-soft ${selected ? "border-stone-600 ring-2 ring-stone-600/25" : "border-ink/[0.06]"} ${p.archived ? "opacity-60" : ""}`}>
+    <div className={`min-w-0 rounded-2xl border bg-surface px-3.5 py-3 shadow-soft ${selected ? "border-stone-600 ring-2 ring-stone-600/25" : "border-ink/[0.06]"} ${p.archived ? "opacity-60" : ""}`}>
       <div className="flex items-start gap-3">
         {selectMode && (
           <input type="checkbox" aria-label={`Select plot ${p.plot_number}`} className="mt-1 h-5 w-5 shrink-0 accent-stone-600" checked={!!selected} onChange={() => onToggle(p.id)} />
         )}
+        <Link to={`/resale/${p.id}`} aria-label="Open listing" className="flex h-[58px] w-[52px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-stone-50 text-stone-400">
+          {thumb ? <img src={thumb} alt="Site plan" loading="lazy" className="h-full w-full object-cover" /> : <MapIcon className="h-5 w-5" />}
+        </Link>
         <Link to={`/resale/${p.id}`} className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
             <span className="truncate text-[14.5px] font-semibold text-ink">{p.scheme}</span>
@@ -37,7 +40,7 @@ export default function PlotRow({ plot: p, isAdmin, selectMode, selected, onTogg
             {p.featured && <Star className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-500" />}
             {isAdmin && p.is_public && <Globe className="h-3.5 w-3.5 shrink-0 text-sky-600" />}
           </div>
-          <div className="mt-0.5 truncate text-[12px] text-ink/50">
+          <div className="mt-0.5 line-clamp-2 break-words text-[12px] text-ink/50">
             {p.location} · {formatGaj(p.area_gaj)}{p.facing ? ` · ${p.facing}` : ""}{p.dimensions ? ` · ${p.dimensions}` : ""}
           </div>
           <div className={`mt-0.5 text-[11px] ${stale ? "font-semibold text-amber-700" : "text-ink/35"}`}>

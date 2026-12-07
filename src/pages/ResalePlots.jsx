@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Search, Plus, Inbox, LayoutGrid, List as ListIcon, CheckSquare, Star } from "lucide-react";
+import { Search, Plus, Inbox, LayoutGrid, List as ListIcon, CheckSquare, Star, Map as MapIcon } from "lucide-react";
 import { sb } from "../lib/supabase";
 import { useAuth } from "../hooks/useAuth";
 import { useToast } from "../hooks/useToast";
@@ -12,8 +12,9 @@ import ShareSheet from "../components/resale/ShareSheet";
 import BrochureSheet from "../components/resale/BrochureSheet";
 import RequestsInbox from "../components/resale/RequestsInbox";
 import { formatINR } from "../lib/utils";
+import { loadPlanPages } from "../lib/planPages";
 import {
-  BUCKET_PLANS, RESALE_STATUS, BUDGETS, AREAS, FACINGS, SORTS, inRange, isImagePath, isStale, sortPlots, chunk, signedUrls, friendlyError, formatGaj,
+  BUCKET_PLANS, RESALE_STATUS, BUDGETS, AREAS, FACINGS, SORTS, inRange, isStale, sortPlots, chunk, signedUrls, friendlyError, formatGaj, thumbPathOf,
 } from "../lib/resale";
 
 const chipSelect = "field-input !w-auto !min-h-[44px] !rounded-full !py-2 !pl-4 !pr-9 !text-[13.5px] !font-semibold shrink-0";
@@ -55,6 +56,7 @@ export default function ResalePlots() {
   const [inboxOpen, setInboxOpen] = useState(false);
   const [openRequests, setOpenRequests] = useState(0);
   const signed = useRef(new Set());
+  const madeThumbs = useRef(new Set());
 
   // Admins manage in a compact list by default; associates browse cards.
   const mode = layout || (isAdmin ? "list" : "cards");
@@ -117,7 +119,7 @@ export default function ResalePlots() {
       if (quick === "featured" && !p.featured) return false;
       if (!inRange(p.total_demand, b) || !inRange(p.area_gaj, a)) return false;
       if (!needle) return true;
-      return [p.scheme, p.plot_number, p.location, p.public_code].some((v) => String(v || "").toLowerCase().includes(needle));
+      return [p.scheme, p.plot_number, p.location, p.private_location, p.public_code].some((v) => String(v || "").toLowerCase().includes(needle));
     });
     return sortPlots(list, sort);
   }, [plots, q, location, scheme, status, facing, budget, area, quick, sort, showArchived]);
@@ -136,14 +138,42 @@ export default function ResalePlots() {
 
   // Plan thumbnails are only fetched for what is on screen, and only once.
   useEffect(() => {
-    if (mode !== "cards" || !plots) return;
-    const paths = shown
-      .filter((p) => p.site_plan_path && isImagePath(p.site_plan_path) && !signed.current.has(p.site_plan_path))
-      .map((p) => p.site_plan_path);
+    if (!plots) return;
+    const paths = [...new Set(shown.map(thumbPathOf).filter((x) => x && !signed.current.has(x)))];
     if (!paths.length) return;
     paths.forEach((x) => signed.current.add(x));
     signedUrls(BUCKET_PLANS, paths, 3600).then((m) => setThumbs((t) => ({ ...t, ...m }))).catch(() => paths.forEach((x) => signed.current.delete(x)));
-  }, [shown, mode, plots]);
+  }, [shown, plots]);
+
+  // Plans uploaded before thumbnails existed (mostly PDFs) get their small preview made once, by an
+  // admin opening this list. A few at a time, in the background; a plan that can't be read is skipped.
+  useEffect(() => {
+    if (!isAdmin || !plots) return undefined;
+    const todo = shown.filter((p) => p.site_plan_path && !p.site_plan_thumb_path && !madeThumbs.current.has(p.id)).slice(0, 6);
+    if (!todo.length) return undefined;
+    todo.forEach((p) => madeThumbs.current.add(p.id));
+    let live = true;
+    (async () => {
+      for (const p of todo) {
+        try {
+          const { pages } = await loadPlanPages(p, { maxPages: 1, maxDim: 480 });
+          if (!pages.length || !live) continue;
+          const blob = await (await fetch(pages[0].dataUrl)).blob();
+          const path = `${p.id}/thumb-${Date.now()}.jpg`;
+          const up = await sb.storage.from(BUCKET_PLANS).upload(path, blob, { contentType: "image/jpeg", upsert: false });
+          if (up.error) continue;
+          const { error: e2 } = await sb.from("resale_plots").update({ site_plan_thumb_path: path }).eq("id", p.id);
+          if (e2) continue;
+          if (live) setPlots((list) => list.map((x) => (x.id === p.id ? { ...x, site_plan_thumb_path: path } : x)));
+        } catch {
+          /* leave it: the list still works without a thumbnail */
+        }
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, [shown, plots, isAdmin]);
 
   const featured = useMemo(
     () => (plots || []).filter((p) => p.featured && !p.archived && p.status === "available"),
@@ -212,7 +242,7 @@ export default function ResalePlots() {
   const totalValue = filtered.reduce((t, p) => t + (p.status === "available" ? Number(p.total_demand) || 0 : 0), 0);
 
   return (
-    <div className={`mx-auto max-w-6xl px-4 py-10 sm:px-6 ${selectMode ? "pb-44" : ""}`}>
+    <div className={`mx-auto max-w-6xl overflow-x-clip px-4 py-10 sm:px-6 ${selectMode ? "pb-44" : ""}`}>
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-stone-600">PinkCity Real Estate</div>
@@ -292,10 +322,15 @@ export default function ResalePlots() {
           <div className="mb-2 flex items-center gap-1.5 text-[13px] font-bold text-amber-800"><Star className="h-4 w-4 fill-amber-400 text-amber-500" /> Plot of the week</div>
           <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
             {featured.map((p) => (
-              <Link key={p.id} to={`/resale/${p.id}`} className="w-[250px] shrink-0 rounded-2xl border border-amber-200 bg-amber-50/60 p-3.5 shadow-soft">
-                <div className="truncate text-[14px] font-semibold text-ink">{p.scheme} · {p.plot_number}</div>
-                <div className="mt-0.5 truncate text-[12px] text-ink/50">{p.location} · {formatGaj(p.area_gaj)}</div>
-                <div className="mt-2 font-display text-[19px] font-semibold text-stone-700">{formatINR(p.total_demand)}</div>
+              <Link key={p.id} to={`/resale/${p.id}`} className="flex w-[270px] shrink-0 items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50/60 p-3 shadow-soft">
+                <span className="flex h-[62px] w-[56px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white text-amber-700/60">
+                  {thumbs[thumbPathOf(p)] ? <img src={thumbs[thumbPathOf(p)]} alt="" loading="lazy" className="h-full w-full object-cover" /> : <MapIcon className="h-6 w-6" />}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[14px] font-semibold text-ink">{p.scheme} · {p.plot_number}</span>
+                  <span className="mt-0.5 block truncate text-[12px] text-ink/50">{p.location} · {formatGaj(p.area_gaj)}</span>
+                  <span className="mt-1.5 block font-display text-[18px] font-semibold text-stone-700">{formatINR(p.total_demand)}</span>
+                </span>
               </Link>
             ))}
           </div>
@@ -352,15 +387,15 @@ export default function ResalePlots() {
       )}
 
       {mode === "cards" ? (
-        <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {shown.map((p) => (
-            <PlotCard key={p.id} plot={p} thumb={thumbs[p.site_plan_path]} onShare={setShareFor} isAdmin={isAdmin} selectMode={selectMode} selected={selected.has(p.id)} onToggle={toggle} />
+            <PlotCard key={p.id} plot={p} thumb={thumbs[thumbPathOf(p)]} onShare={setShareFor} isAdmin={isAdmin} selectMode={selectMode} selected={selected.has(p.id)} onToggle={toggle} />
           ))}
         </div>
       ) : (
-        <div className="mt-4 grid gap-2.5 lg:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-2.5 lg:grid-cols-2">
           {shown.map((p) => (
-            <PlotRow key={p.id} plot={p} isAdmin={isAdmin} selectMode={selectMode} selected={selected.has(p.id)} onToggle={toggle} onPatch={patch} onShare={setShareFor} />
+            <PlotRow key={p.id} plot={p} thumb={thumbs[thumbPathOf(p)]} isAdmin={isAdmin} selectMode={selectMode} selected={selected.has(p.id)} onToggle={toggle} onPatch={patch} onShare={setShareFor} />
           ))}
         </div>
       )}

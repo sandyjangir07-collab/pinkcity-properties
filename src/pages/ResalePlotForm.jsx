@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Lock, Upload, FileText, X, ArrowLeft } from "lucide-react";
+import { Lock, Upload, FileText, X, ArrowLeft, MapPin } from "lucide-react";
 import { sb } from "../lib/supabase";
 import { useToast } from "../hooks/useToast";
 import { formatINR, compressImageFile, fileToUploadableBuffer } from "../lib/utils";
 import { BrandedLoader } from "../components/ui/BrandedLoader";
-import { BUCKET_PLANS, BUCKET_OWNER_DOCS, RESALE_STATUS, FACINGS, fileExt, friendlyError } from "../lib/resale";
+import { BUCKET_PLANS, BUCKET_OWNER_DOCS, RESALE_STATUS, FACINGS, AREA_UNITS, DIM_UNITS, areaToGaj, parseDims, dimsAreaGaj, dimsInFeetText, round2, fileExt, friendlyError } from "../lib/resale";
 import { loadPlanPages, renderFilePages } from "../lib/planPages";
 import SitePlanReader, { ReadPlanCard } from "../components/resale/SitePlanReader";
 
-const EMPTY = { location: "", scheme: "", plot_number: "", area: "", facing: "", dimensions: "", rate: "", registration: "", notes: "", status: "available", allowDownload: true, isPublic: false, featured: false };
+const EMPTY = { location: "", scheme: "", plot_number: "", area: "", facing: "", dimensions: "", rate: "", registration: "", notes: "", privateLocation: "", status: "available", allowDownload: true, isPublic: false, featured: false };
 
 async function uploadFile(bucket, path, file, maxDim) {
   let f = file;
@@ -17,6 +17,17 @@ async function uploadFile(bucket, path, file, maxDim) {
   const buffer = await fileToUploadableBuffer(f);
   const { error } = await sb.storage.from(bucket).upload(path, buffer, { contentType: f.type || file.type || "application/octet-stream", upsert: false });
   if (error) throw error;
+}
+
+// A small preview of the plan (first page), shown as the listing's thumbnail.
+async function uploadThumb(plotId, file) {
+  const { pages } = await renderFilePages(file, { maxPages: 1, maxDim: 480 });
+  if (!pages.length) return null;
+  const blob = await (await fetch(pages[0].dataUrl)).blob();
+  const path = `${plotId}/thumb-${Date.now()}.jpg`;
+  const { error } = await sb.storage.from(BUCKET_PLANS).upload(path, blob, { contentType: "image/jpeg", upsert: false });
+  if (error) throw error;
+  return path;
 }
 
 const uid = () => (globalThis.crypto?.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
@@ -41,6 +52,9 @@ export default function ResalePlotForm() {
   const [owner, setOwner] = useState({ name: "", mobile: "", notes: "" });
   const [hadOwner, setHadOwner] = useState(false);
   const [planPath, setPlanPath] = useState(null);
+  const [thumbPath, setThumbPath] = useState(null);
+  const [areaUnit, setAreaUnit] = useState("gaj");
+  const [dimUnit, setDimUnit] = useState("ft");
   const [planFile, setPlanFile] = useState(null);
   const [removePlan, setRemovePlan] = useState(false);
   const [docs, setDocs] = useState([]);
@@ -61,6 +75,8 @@ export default function ResalePlotForm() {
   function applyPlan(values) {
     setF((x) => ({ ...x, ...Object.fromEntries(Object.entries(values).map(([k, v]) => [FORM_KEY[k], v])) }));
     setFromPlan((m) => ({ ...m, ...Object.fromEntries(Object.keys(values).map((k) => [FORM_KEY[k], true])) }));
+    setAreaUnit("gaj");
+    setDimUnit("ft");
     showToast("Details added. Please check them, then fill in the rate and save.");
   }
   function readNewFile(file) {
@@ -68,7 +84,13 @@ export default function ResalePlotForm() {
     setRemovePlan(false);
     setReader({ load: () => renderFilePages(file) });
   }
-  const total = Math.round((Number(f.area) || 0) * (Number(f.rate) || 0));
+  // Whatever unit was typed, the listing is saved in Gaj (and plot sizes in feet).
+  const dims = parseDims(f.dimensions, dimUnit);
+  const areaTyped = areaToGaj(f.area, areaUnit);
+  const areaFromDims = dims ? dimsAreaGaj(dims) : null;
+  const areaGaj = areaTyped ?? areaFromDims;
+  const dimsMismatch = areaTyped != null && areaFromDims != null && Math.abs(areaFromDims - areaTyped) / areaTyped > 0.06;
+  const total = Math.round((areaGaj || 0) * (Number(f.rate) || 0));
 
   useEffect(() => {
     sb.from("resale_plots").select("scheme,location").range(0, 2999).then(({ data }) => {
@@ -88,10 +110,11 @@ export default function ResalePlotForm() {
       setF({
         location: p.location || "", scheme: p.scheme || "", plot_number: p.plot_number || "", area: String(p.area_gaj ?? ""),
         facing: p.facing || "", dimensions: p.dimensions || "", rate: String(p.rate_per_gaj ?? ""),
-        registration: p.registration_amount != null ? String(p.registration_amount) : "", notes: p.notes || "",
+        registration: p.registration_amount != null ? String(p.registration_amount) : "", notes: p.notes || "", privateLocation: p.private_location || "",
         status: p.status, allowDownload: p.plan_download_allowed, isPublic: !!p.is_public, featured: !!p.featured,
       });
       setPlanPath(p.site_plan_path || null);
+      setThumbPath(p.site_plan_thumb_path || null);
       const [{ data: o }, { data: d }] = await Promise.all([
         sb.from("resale_plot_owners").select("*").eq("plot_id", id).maybeSingle(),
         sb.from("resale_owner_documents").select("*").eq("plot_id", id).order("uploaded_at"),
@@ -115,19 +138,21 @@ export default function ResalePlotForm() {
 
   async function save() {
     setErr("");
-    const area = Number(f.area);
+    const area = areaGaj;
     const rate = Number(f.rate);
     if (!f.location.trim() || !f.scheme.trim() || !f.plot_number.trim()) return setErr("Please fill in the location, scheme and plot number.");
-    if (!(area > 0)) return setErr("Please enter the plot area in Gaj.");
+    if (!(area > 0)) return setErr("Please enter the plot area, or the dimensions like 20 × 45.");
+    if (f.dimensions.trim() && dimUnit === "m" && !dims) return setErr("Please enter the dimensions in metres like 6 × 13.7.");
     if (f.rate === "" || !(rate >= 0)) return setErr("Please enter the demand rate per Gaj.");
     setBusy(true);
 
     let plotId = id;
     try {
       const row = {
-        location: f.location.trim(), scheme: f.scheme.trim(), plot_number: f.plot_number.trim(), area_gaj: area,
-        facing: f.facing || null, dimensions: f.dimensions.trim() || null, rate_per_gaj: rate,
+        location: f.location.trim(), scheme: f.scheme.trim(), plot_number: f.plot_number.trim(), area_gaj: round2(area),
+        facing: f.facing || null, dimensions: dims ? dimsInFeetText(dims) : f.dimensions.trim() || null, rate_per_gaj: rate,
         registration_amount: f.registration === "" ? null : Number(f.registration),
+        private_location: f.privateLocation.trim() || null,
         notes: f.notes.trim() || null, status: f.status, plan_download_allowed: f.allowDownload,
         is_public: f.isPublic, featured: f.featured,
       };
@@ -152,9 +177,19 @@ export default function ResalePlotForm() {
         const { error } = await sb.from("resale_plots").update({ site_plan_path: path }).eq("id", plotId);
         if (error) throw error;
         if (planPath) await sb.storage.from(BUCKET_PLANS).remove([planPath]);
+        // The thumbnail is a nice-to-have: if it can't be made, the listing still saves.
+        try {
+          const tPath = await uploadThumb(plotId, planFile);
+          if (tPath) {
+            await sb.from("resale_plots").update({ site_plan_thumb_path: tPath }).eq("id", plotId);
+            if (thumbPath) await sb.storage.from(BUCKET_PLANS).remove([thumbPath]);
+          }
+        } catch {
+          /* it will be made the next time the list is opened */
+        }
       } else if (removePlan && planPath) {
-        await sb.from("resale_plots").update({ site_plan_path: null }).eq("id", plotId);
-        await sb.storage.from(BUCKET_PLANS).remove([planPath]);
+        await sb.from("resale_plots").update({ site_plan_path: null, site_plan_thumb_path: null }).eq("id", plotId);
+        await sb.storage.from(BUCKET_PLANS).remove([planPath, ...(thumbPath ? [thumbPath] : [])]);
       }
       if (owner.name.trim() || owner.mobile.trim() || owner.notes.trim() || hadOwner) {
         const { error } = await sb.from("resale_plot_owners").upsert({
@@ -214,16 +249,32 @@ export default function ResalePlotForm() {
         <Label text="Location" fromPlan={fromPlan.location}><input className="field-input" list="resale-locations" value={f.location} onChange={(e) => set("location", e.target.value)} placeholder="e.g. Tonk Road, Jaipur" /></Label>
         <Label text="Scheme / Township" fromPlan={fromPlan.scheme}><input className="field-input" list="resale-schemes" value={f.scheme} onChange={(e) => set("scheme", e.target.value)} placeholder="e.g. Kailash Dham Township" /></Label>
         <Label text="Plot Number" fromPlan={fromPlan.plot_number}><input className="field-input" value={f.plot_number} onChange={(e) => set("plot_number", e.target.value)} placeholder="e.g. 96" /></Label>
-        <div className="grid grid-cols-2 gap-3">
-          <Label text="Area (Gaj)" fromPlan={fromPlan.area}><input className="field-input" type="number" inputMode="decimal" value={f.area} onChange={(e) => set("area", e.target.value)} placeholder="e.g. 102" /></Label>
-          <Label text="Facing" fromPlan={fromPlan.facing}>
-            <select className="field-input" value={f.facing} onChange={(e) => set("facing", e.target.value)}>
-              <option value="">Select…</option>
-              {FACINGS.map((x) => <option key={x} value={x}>{x}</option>)}
+        <Label text="Area" fromPlan={fromPlan.area}>
+          <div className="flex gap-2">
+            <input className="field-input min-w-0 flex-1" type="number" inputMode="decimal" value={f.area} onChange={(e) => set("area", e.target.value)} placeholder="e.g. 102" aria-label="Area" />
+            <select className="field-input !w-[108px] shrink-0 !px-3 font-semibold" value={areaUnit} onChange={(e) => setAreaUnit(e.target.value)} aria-label="Area unit">
+              {AREA_UNITS.map((u) => <option key={u.id} value={u.id}>{u.label}</option>)}
             </select>
-          </Label>
-        </div>
-        <Label text="Plot Dimensions" fromPlan={fromPlan.dimensions}><input className="field-input" value={f.dimensions} onChange={(e) => set("dimensions", e.target.value)} placeholder="e.g. 27 × 34 ft" /></Label>
+          </div>
+          {areaUnit !== "gaj" && areaTyped != null && <p className="mt-1.5 text-[12.5px] font-semibold text-emerald-700">= {round2(areaTyped)} Gaj <span className="font-normal text-ink/40">(saved in Gaj)</span></p>}
+          {f.area === "" && areaFromDims != null && <p className="mt-1.5 text-[12.5px] text-ink/50">Left empty: worked out from the dimensions as <b className="text-emerald-700">{round2(areaFromDims)} Gaj</b>.</p>}
+        </Label>
+        <Label text="Plot Dimensions" fromPlan={fromPlan.dimensions}>
+          <div className="flex gap-2">
+            <input className="field-input min-w-0 flex-1" value={f.dimensions} onChange={(e) => set("dimensions", e.target.value)} placeholder={dimUnit === "m" ? "e.g. 6 × 13.7" : "e.g. 27 × 34"} aria-label="Plot dimensions" />
+            <select className="field-input !w-[108px] shrink-0 !px-3 font-semibold" value={dimUnit} onChange={(e) => setDimUnit(e.target.value)} aria-label="Dimensions unit">
+              {DIM_UNITS.map((u) => <option key={u.id} value={u.id}>{u.label}</option>)}
+            </select>
+          </div>
+          {dims && dims.unit === "m" && <p className="mt-1.5 text-[12.5px] font-semibold text-emerald-700">= {dimsInFeetText(dims)} <span className="font-normal text-ink/40">(saved in feet)</span></p>}
+          {dimsMismatch && <p className="mt-1.5 text-[12.5px] font-semibold text-amber-700">These dimensions give {round2(areaFromDims)} Gaj, but the area says {round2(areaTyped)} Gaj. Please check which is right.</p>}
+        </Label>
+        <Label text="Facing" fromPlan={fromPlan.facing}>
+          <select className="field-input" value={f.facing} onChange={(e) => set("facing", e.target.value)}>
+            <option value="">Select…</option>
+            {FACINGS.map((x) => <option key={x} value={x}>{x}</option>)}
+          </select>
+        </Label>
         <div className="grid grid-cols-2 gap-3">
           <Label text="Demand Rate per Gaj (₹)"><input className="field-input" type="number" inputMode="decimal" value={f.rate} onChange={(e) => set("rate", e.target.value)} placeholder="e.g. 18000" /></Label>
           <div className="mb-3.5">
@@ -282,6 +333,17 @@ export default function ResalePlotForm() {
           <input type="checkbox" className="h-4 w-4 accent-stone-600" checked={f.featured} onChange={(e) => set("featured", e.target.checked)} />
           Plot of the week
         </label>
+      </div>
+
+      {/* Team-only location: visible to you and your team, never to clients */}
+      <div className="mt-5 rounded-[22px] border border-ink/[0.06] bg-surface p-5 shadow-soft">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-stone-50 text-stone-600"><MapPin className="h-4 w-4" /></span>
+          <div className="min-w-0 flex-1 text-[15px] font-semibold text-ink">Exact Location</div>
+          <span className="shrink-0 rounded-full bg-ink px-2.5 py-1 text-[10.5px] font-extrabold tracking-wider text-white">TEAM ONLY</span>
+        </div>
+        <p className="mb-3.5 mt-2.5 text-[12.5px] leading-relaxed text-ink/50">Only you and your team see this. It is never shown to clients: not on the website, share links, WhatsApp cards or brochures.</p>
+        <input className="field-input" value={f.privateLocation} onChange={(e) => set("privateLocation", e.target.value)} placeholder="Landmark, address, or paste a Google Maps link" aria-label="Exact location (team only)" />
       </div>
 
       {/* Confidential owner information */}

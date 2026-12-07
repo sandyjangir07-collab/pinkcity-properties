@@ -129,6 +129,24 @@ export default function ResalePlotDetail() {
       <h1 className="mt-4 font-display text-[28px] font-semibold leading-tight tracking-tight text-ink">{plot.scheme}</h1>
       <div className="mt-1 text-[16px] font-bold text-stone-600">Plot No. {plot.plot_number}{plot.archived ? " · Archived" : ""}</div>
       <div className="mt-1.5 flex items-center gap-1.5 text-[14px] text-ink/55"><MapPin className="h-4 w-4" /> {plot.location}</div>
+      {plot.private_location && (
+        <div className="mt-3 flex items-start gap-3 rounded-2xl border border-stone-100 bg-stone-50/70 px-4 py-3">
+          <Lock className="mt-0.5 h-4 w-4 shrink-0 text-stone-600" />
+          <div className="min-w-0 flex-1">
+            <div className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-stone-600">Exact location · team only</div>
+            <div className="mt-0.5 break-words text-[14px] font-semibold text-ink">{plot.private_location}</div>
+            <div className="mt-0.5 text-[11.5px] text-ink/40">Never included when you share this plot.</div>
+          </div>
+          <a
+            href={/^https?:\/\//i.test(plot.private_location.trim()) ? plot.private_location.trim() : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${plot.private_location}, ${plot.location}`)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full bg-stone-600 px-3.5 text-[12.5px] font-semibold text-white"
+          >
+            <MapPin className="h-3.5 w-3.5" /> Maps
+          </a>
+        </div>
+      )}
 
       {/* 3 total demand */}
       <div className="mt-5 rounded-[22px] border border-stone-100 bg-stone-50 p-5">
