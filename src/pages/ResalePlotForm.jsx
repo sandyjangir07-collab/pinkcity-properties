@@ -8,7 +8,7 @@ import { BrandedLoader } from "../components/ui/BrandedLoader";
 import { BUCKET_PLANS, BUCKET_OWNER_DOCS, RESALE_STATUS, FACINGS, AREA_UNITS, DIM_UNITS, areaToGaj, parseDims, dimsAreaGaj, dimsInFeetText, round2, fileExt, friendlyError } from "../lib/resale";
 import { renderFilePages } from "../lib/planPages";
 
-const EMPTY = { location: "", scheme: "", plot_number: "", area: "", facing: "", dimensions: "", rate: "", registration: "", notes: "", privateLocation: "", status: "available", allowDownload: true, isPublic: false, featured: false };
+const EMPTY = { location: "", scheme: "", plot_number: "", area: "", facing: "", dimensions: "", rate: "", registration: "", notes: "", privateLocation: "", status: "available", allowDownload: true, isPublic: false, featured: false, approval: "", roadWidth: "", corner: false, landmark: "" };
 
 async function uploadFile(bucket, path, file, maxDim) {
   let f = file;
@@ -92,6 +92,7 @@ export default function ResalePlotForm() {
         facing: p.facing || "", dimensions: p.dimensions || "", rate: String(p.rate_per_gaj ?? ""),
         registration: p.registration_amount != null ? String(p.registration_amount) : "", notes: p.notes || "", privateLocation: p.private_location || "",
         status: p.status, allowDownload: p.plan_download_allowed, isPublic: !!p.is_public, featured: !!p.featured,
+        approval: p.approval_type || "", roadWidth: p.road_width_ft != null ? String(p.road_width_ft) : "", corner: !!p.corner_plot, landmark: p.nearby_landmark || "",
       });
       setPlanPath(p.site_plan_path || null);
       setThumbPath(p.site_plan_thumb_path || null);
@@ -135,6 +136,8 @@ export default function ResalePlotForm() {
         private_location: f.privateLocation.trim() || null,
         notes: f.notes.trim() || null, status: f.status, plan_download_allowed: f.allowDownload,
         is_public: f.isPublic, featured: f.featured,
+        approval_type: f.approval || null, road_width_ft: f.roadWidth === "" ? null : Number(f.roadWidth),
+        corner_plot: f.corner, nearby_landmark: f.landmark.trim() || null,
       };
       if (editing) {
         const { error } = await sb.from("resale_plots").update(row).eq("id", id);
@@ -253,6 +256,26 @@ export default function ResalePlotForm() {
         </div>
         <p className="-mt-1.5 mb-3.5 text-[12px] text-ink/40">Calculated automatically: Area × Rate</p>
         <Label text="Registration Amount (₹)"><input className="field-input" type="number" inputMode="decimal" value={f.registration} onChange={(e) => set("registration", e.target.value)} placeholder="e.g. 110160" /></Label>
+
+        <div className="mb-1 mt-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-ink/45">Shown to buyers on the website</div>
+        <Label text="Approval">
+          <select className="field-input" value={f.approval} onChange={(e) => set("approval", e.target.value)}>
+            <option value="">Not specified</option>
+            {["JDA", "Society / Patta", "Other"].map((x) => <option key={x} value={x}>{x}</option>)}
+          </select>
+        </Label>
+        <div className="grid grid-cols-2 gap-3">
+          <Label text="Road in front (ft)"><input className="field-input" type="number" inputMode="decimal" value={f.roadWidth} onChange={(e) => set("roadWidth", e.target.value)} placeholder="e.g. 30" /></Label>
+          <div className="mb-3.5">
+            <span className="mb-1.5 block text-[13px] font-semibold text-ink/80">Corner plot</span>
+            <label className="flex min-h-[50px] cursor-pointer items-center gap-2.5 rounded-xl border border-stone-100 bg-white px-4 text-[14px] text-ink/80">
+              <input type="checkbox" className="h-4 w-4 accent-stone-600" checked={f.corner} onChange={(e) => set("corner", e.target.checked)} />
+              Yes, corner
+            </label>
+          </div>
+        </div>
+        <Label text="Nearby landmark"><input className="field-input" value={f.landmark} onChange={(e) => set("landmark", e.target.value)} placeholder="e.g. 500 m from Ring Road" maxLength={80} /></Label>
+
 
         <div className="mb-3.5">
           <span className="mb-1.5 block text-[13px] font-semibold text-ink/80">Site Plan</span>
