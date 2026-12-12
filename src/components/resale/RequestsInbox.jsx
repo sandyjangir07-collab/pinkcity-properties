@@ -57,14 +57,14 @@ export default function RequestsInbox({ open, onClose, onChanged }) {
               <Link to={`/resale/${r.plot_id}`} onClick={onClose} className="text-[14px] font-semibold text-stone-700 underline-offset-2 hover:underline">
                 {r.resale_plots ? `${r.resale_plots.scheme} · Plot ${r.resale_plots.plot_number}` : "Listing"}
               </Link>
-              <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10.5px] font-bold ${r.kind === "availability" ? "bg-amber-100 text-amber-800" : "bg-stone-50 text-stone-700"}`}>
+              <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10.5px] font-bold ${r.kind === "availability" ? "bg-crimson/10 text-crimson-deep" : "bg-stone-50 text-stone-700"}`}>
                 {r.kind === "availability" ? "Availability" : "Correction"}
               </span>
             </div>
             <p className="mt-2 text-[13.5px] leading-relaxed text-ink/75">{r.message}</p>
             <div className="mt-3 flex items-center justify-between gap-3">
               <span className="text-[11.5px] text-ink/40">{r.requested_by_name || "Team member"} · {formatDate(r.created_at)}</span>
-              <button onClick={() => done(r.id)} className="min-h-[40px] rounded-full bg-emerald-600 px-4 text-[12.5px] font-semibold text-white active:scale-95">
+              <button onClick={() => done(r.id)} className="min-h-[40px] rounded-full bg-crimson px-4 text-[12.5px] font-semibold text-white active:scale-95">
                 Mark done
               </button>
             </div>

@@ -5,6 +5,8 @@ import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../../hooks/useToast";
 import { Sheet, SheetHeader, Field } from "../ui/Sheet";
 import { formatGaj } from "../../lib/sales";
+import { formatINR } from "../../lib/utils";
+import { celebrateSale } from "../../lib/celebrate";
 
 function todayLocal() {
   const d = new Date();
@@ -233,7 +235,16 @@ export default function AddSaleModal({ open, onClose, onAdded, sale }) {
       setErr(error.message);
       return;
     }
-    showToast(isEdit ? "✓ Sale updated." : "✓ Sale added.");
+    if (isEdit) showToast("✓ Sale updated.");
+    else {
+      celebrateSale({
+        title: "Sale added",
+        subtitle: clientName,
+        amountLabel: "Commission credited",
+        amount: Number(commission),
+        amountFormat: formatINR,
+      });
+    }
     onAdded();
     onClose();
   }
@@ -292,7 +303,7 @@ export default function AddSaleModal({ open, onClose, onAdded, sale }) {
         </Field>
       </div>
 
-      {err && <p className="mt-3 text-sm text-red-600">{err}</p>}
+      {err && <p className="mt-3 text-sm text-crimson">{err}</p>}
 
       <button
         onClick={submit}

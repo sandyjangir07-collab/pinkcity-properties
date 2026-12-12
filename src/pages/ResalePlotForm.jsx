@@ -226,8 +226,8 @@ export default function ResalePlotForm() {
               {AREA_UNITS.map((u) => <option key={u.id} value={u.id}>{u.label}</option>)}
             </select>
           </div>
-          {areaUnit !== "gaj" && areaTyped != null && <p className="mt-1.5 text-[12.5px] font-semibold text-emerald-700">= {round2(areaTyped)} Gaj <span className="font-normal text-ink/40">(saved in Gaj)</span></p>}
-          {f.area === "" && areaFromDims != null && <p className="mt-1.5 text-[12.5px] text-ink/50">Left empty: worked out from the dimensions as <b className="text-emerald-700">{round2(areaFromDims)} Gaj</b>.</p>}
+          {areaUnit !== "gaj" && areaTyped != null && <p className="mt-1.5 text-[12.5px] font-semibold text-crimson">= {round2(areaTyped)} Gaj <span className="font-normal text-ink/40">(saved in Gaj)</span></p>}
+          {f.area === "" && areaFromDims != null && <p className="mt-1.5 text-[12.5px] text-ink/50">Left empty: worked out from the dimensions as <b className="text-crimson">{round2(areaFromDims)} Gaj</b>.</p>}
         </Label>
         <Label text="Plot Dimensions">
           <div className="flex gap-2">
@@ -236,8 +236,8 @@ export default function ResalePlotForm() {
               {DIM_UNITS.map((u) => <option key={u.id} value={u.id}>{u.label}</option>)}
             </select>
           </div>
-          {dims && dims.unit === "m" && <p className="mt-1.5 text-[12.5px] font-semibold text-emerald-700">= {dimsInFeetText(dims)} <span className="font-normal text-ink/40">(saved in feet)</span></p>}
-          {dimsMismatch && <p className="mt-1.5 text-[12.5px] font-semibold text-amber-700">These dimensions give {round2(areaFromDims)} Gaj, but the area says {round2(areaTyped)} Gaj. Please check which is right.</p>}
+          {dims && dims.unit === "m" && <p className="mt-1.5 text-[12.5px] font-semibold text-crimson">= {dimsInFeetText(dims)} <span className="font-normal text-ink/40">(saved in feet)</span></p>}
+          {dimsMismatch && <p className="mt-1.5 text-[12.5px] font-semibold text-crimson-deep">These dimensions give {round2(areaFromDims)} Gaj, but the area says {round2(areaTyped)} Gaj. Please check which is right.</p>}
         </Label>
         <Label text="Facing">
           <select className="field-input" value={f.facing} onChange={(e) => set("facing", e.target.value)}>
@@ -282,10 +282,10 @@ export default function ResalePlotForm() {
           {planPath && !planFile && !removePlan && (
             <div className="mb-2 flex items-center justify-between gap-3 rounded-xl bg-stone-50 px-4 py-3 text-[13px] text-ink/70">
               <span className="flex min-w-0 items-center gap-2"><FileText className="h-4 w-4 shrink-0" /><span className="truncate">Site plan uploaded</span></span>
-              <button type="button" onClick={() => setRemovePlan(true)} className="shrink-0 text-[12.5px] font-semibold text-red-600">Remove</button>
+              <button type="button" onClick={() => setRemovePlan(true)} className="shrink-0 text-[12.5px] font-semibold text-crimson">Remove</button>
             </div>
           )}
-          {removePlan && <p className="mb-2 text-[12.5px] text-red-600">The current plan will be removed when you save. <button type="button" className="font-semibold underline" onClick={() => setRemovePlan(false)}>Undo</button></p>}
+          {removePlan && <p className="mb-2 text-[12.5px] text-crimson">The current plan will be removed when you save. <button type="button" className="font-semibold underline" onClick={() => setRemovePlan(false)}>Undo</button></p>}
           <label className="flex min-h-[72px] cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-stone-100 bg-stone-50/50 px-4 text-center text-[13.5px] font-semibold text-stone-700">
             <Upload className="h-4 w-4 shrink-0" />
             <span className="truncate">{planFile ? planFile.name : planPath ? "Replace site plan (image or PDF)" : "Upload site plan (image or PDF)"}</span>
@@ -353,7 +353,7 @@ export default function ResalePlotForm() {
           {docs.map((d) => (
             <div key={d.id} className="mb-2 flex items-center justify-between gap-3 rounded-xl bg-white px-4 py-2.5 text-[13px] text-ink/75">
               <span className="flex min-w-0 items-center gap-2"><FileText className="h-4 w-4 shrink-0" /><span className="truncate">{d.file_name}</span></span>
-              <button type="button" onClick={() => removeDoc(d)} className="shrink-0 text-[12.5px] font-semibold text-red-600">Delete</button>
+              <button type="button" onClick={() => removeDoc(d)} className="shrink-0 text-[12.5px] font-semibold text-crimson">Delete</button>
             </div>
           ))}
           {newDocs.map((file, i) => (
@@ -369,7 +369,7 @@ export default function ResalePlotForm() {
         </div>
       </div>
 
-      {err && <div role="alert" className="mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-[13.5px] text-red-700">{err}</div>}
+      {err && <div role="alert" className="mt-4 rounded-2xl border border-crimson/20 bg-crimson/[0.06] px-4 py-3 text-[13.5px] text-crimson-deep">{err}</div>}
 
       <div className="mt-5 flex gap-3">
         <button type="button" onClick={() => nav(editing ? `/resale/${id}` : "/resale")} disabled={busy} className="min-h-[52px] flex-1 rounded-full border border-ink/10 bg-white text-[14.5px] font-semibold text-ink/70">Cancel</button>

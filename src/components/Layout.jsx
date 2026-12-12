@@ -1,8 +1,7 @@
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { ExternalLink, Zap, ChevronLeft, LogOut } from "lucide-react";
+import { ExternalLink, ChevronLeft, LogOut, Compass } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import { TaskCountsProvider, useTaskCounts } from "../hooks/useTaskCounts";
-import JaliPattern from "./JaliPattern";
 import NotificationBell from "./NotificationBell";
 import { NotificationOpenerProvider } from "./NotificationOpener";
 import BottomNav, { TABS } from "./BottomNav";
@@ -10,6 +9,7 @@ import CallOutcomeWatcher from "./leads/CallOutcomeWatcher";
 import { AttendanceProvider } from "../hooks/useAttendance";
 import AttendancePrompt from "./attendance/AttendancePrompt";
 import { NAV_LINKS as LINKS } from "../lib/navLinks";
+import SaleCelebration from "./motion/SaleCelebration";
 import { EXTRA_LABELS, activeTab } from "../lib/menuConfig";
 
 const PUBLIC_SITE_URL = "https://pinkcityproperties.com";
@@ -39,33 +39,31 @@ function LayoutInner() {
   const active = activeTab(path);
 
   return (
-    <div className={`relative min-h-screen overflow-x-clip ${path === "/" ? "bg-cream" : "bg-sand"} text-ink font-sans`}>
-      {/* Ambient background texture — subtle jali + soft color glows, sitewide */}
-      <div className="fixed inset-0 pointer-events-none opacity-[0.035] text-stone-600 -z-10">
-        <JaliPattern id="app-jali" />
-      </div>
-      <div className="fixed -top-32 -right-32 w-[380px] h-[380px] rounded-full bg-gradient-to-br from-stone-400/[0.10] to-transparent blur-3xl pointer-events-none -z-10" />
-      <div className="fixed bottom-0 -left-24 w-[340px] h-[340px] rounded-full bg-gradient-to-tr from-jali/[0.08] to-transparent blur-3xl pointer-events-none -z-10" />
+    <div className="relative isolate min-h-screen overflow-x-clip bg-[#FBF8F9] text-ink font-sans">
+      {/* Pink wash with soft light behind the glass surfaces, on every page */}
+      <div aria-hidden className="app-wash fixed inset-0 -z-20" />
+      <div aria-hidden className="orb orb-a pointer-events-none fixed -left-[70px] top-10 -z-10 h-[270px] w-[270px] rounded-full bg-[#E0507F]/40 blur-[60px]" />
+      <div aria-hidden className="orb orb-b pointer-events-none fixed -right-[90px] top-[300px] -z-10 h-[280px] w-[280px] rounded-full bg-crimson/20 blur-[70px]" />
+      <div aria-hidden className="orb orb-c pointer-events-none fixed left-2.5 top-[560px] -z-10 h-[240px] w-[240px] rounded-full bg-[#F096B4]/40 blur-[60px]" />
 
-      <header className={`sticky top-0 z-40 ${path === "/" ? "bg-cream/80" : "bg-sand/80"} backdrop-blur-md px-5 pt-4 pb-2`}>
-        <div className="flex items-center gap-3 rounded-full border border-ink/[0.06] bg-white px-3 py-2.5 shadow-soft">
+      <header className="sticky top-0 z-40 bg-[#FBF1F5]/70 px-5 pt-3 pb-2 backdrop-blur-xl">
+        <div className="flex items-center gap-2.5">
           <a
             href={PUBLIC_SITE_URL}
             target="_blank"
             rel="noreferrer"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-crimson p-1.5 shadow-[0_3px_10px_-3px_rgba(176,31,79,0.55)] transition-transform active:scale-90"
+            className="pink-disc flex h-10 w-10 shrink-0 items-center justify-center rounded-full p-1.5 transition-transform active:scale-90"
             aria-label="Go to website"
             title="Go to website"
           >
             <img src="/logo.png" alt="" className="w-full h-full object-contain" onError={(e) => (e.currentTarget.style.display = "none")} />
           </a>
 
-          <span className="font-display text-[19px] font-semibold tracking-tight text-ink hidden sm:inline">
+          <span className="hidden font-display text-[19px] font-medium tracking-tight text-ink sm:inline">
             PinkCity<span className="text-crimson">.</span>
           </span>
 
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-crimson px-3.5 py-2.5 text-[14px] font-semibold text-white">
-            <Zap className="h-4 w-4" />
+          <span className="inline-flex h-7 shrink-0 items-center rounded-full bg-crimson/10 px-3 text-[12.5px] font-semibold text-crimson-deep">
             {isAdmin ? "Admin" : "Team"}
           </span>
 
@@ -78,16 +76,21 @@ function LayoutInner() {
                   key={id}
                   to={to}
                   aria-current={on ? "page" : undefined}
-                  className={`relative inline-flex min-h-[40px] items-center gap-2 rounded-full px-4 text-[13px] font-semibold transition-colors ${on ? "bg-crimson text-white" : "text-ink/60 hover:bg-ink/[0.05]"}`}
+                  className={`relative inline-flex min-h-[40px] items-center gap-2 rounded-full px-4 text-[13px] font-semibold transition-colors ${on ? "bg-crimson/10 text-crimson" : "text-ink/60 hover:bg-ink/[0.05]"}`}
                 >
                   <Icon className="h-4 w-4" /> {label}
-                  {id === "tasks" && taskCount > 0 && <span className="rounded-full bg-amber-500 px-1.5 text-[10px] font-bold leading-[16px] text-white">{taskCount > 99 ? "99+" : taskCount}</span>}
+                  {id === "tasks" && taskCount > 0 && <span className="rounded-full bg-crimson px-1.5 text-[10px] font-bold leading-[16px] text-white">{taskCount > 99 ? "99+" : taskCount}</span>}
                 </Link>
               );
             })}
           </nav>
 
-          <div className="ml-auto flex shrink-0 items-center gap-2 md:ml-0">
+          <div className="ml-auto flex shrink-0 items-center gap-1 md:ml-0">
+            {path === "/" && (
+              <Link to="/compass" aria-label="Compass" className="glass flex h-10 w-10 items-center justify-center rounded-full text-crimson transition-transform active:scale-95">
+                <Compass className="h-[21px] w-[21px]" strokeWidth={1.7} />
+              </Link>
+            )}
             <NotificationBell />
             <a
               href={PUBLIC_SITE_URL}
@@ -101,7 +104,7 @@ function LayoutInner() {
             <span className="text-sm text-ink/50 hidden xl:block max-w-[140px] truncate">{profile?.full_name || profile?.email}</span>
             <button
               onClick={signOut}
-              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-ink/10 bg-white px-3 text-[14px] font-semibold text-[#6F6665] transition-colors hover:bg-ink/[0.03]"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full px-2.5 text-[14px] font-medium text-ink/60 transition-colors hover:bg-crimson/[0.08] hover:text-crimson"
             >
               <LogOut className="h-4 w-4" />
               Sign out
@@ -124,7 +127,7 @@ function LayoutInner() {
       </header>
 
       {/* room for the bottom tab bar on phones */}
-      <div className="pb-[calc(84px+env(safe-area-inset-bottom))] md:pb-0">
+      <div className="pb-[calc(100px+env(safe-area-inset-bottom))] md:pb-0">
         <Outlet />
       </div>
 
@@ -133,6 +136,7 @@ function LayoutInner() {
       <AttendancePrompt />
 
       <BottomNav pathname={path} taskCount={taskCount} />
+      <SaleCelebration />
     </div>
   );
 }

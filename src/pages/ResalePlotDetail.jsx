@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, MapPin, FileText, Share2, Pencil, Lock, Phone, Archive, Download, Globe, Star, Check, Clock } from "lucide-react";
+import { ArrowLeft, MapPin, FileText, Share2, Pencil, Lock, Phone, Archive, Download, Globe, Star, Check, Clock, Map as MapIcon } from "lucide-react";
 import { sb } from "../lib/supabase";
 import { useAuth } from "../hooks/useAuth";
 import { useToast } from "../hooks/useToast";
@@ -10,6 +10,7 @@ import { Sheet, SheetHeader } from "../components/ui/Sheet";
 import SitePlanViewer from "../components/resale/SitePlanViewer";
 import RequestSheet from "../components/resale/RequestSheet";
 import BrochureSheet from "../components/resale/BrochureSheet";
+import { celebrateSale } from "../lib/celebrate";
 import ShareSheet from "../components/resale/ShareSheet";
 import {
   BUCKET_PLANS, BUCKET_OWNER_DOCS, RESALE_STATUS, formatGaj, isImagePath, signedUrl, friendlyError, isStale, confirmLabel, publicPlotUrl,
@@ -74,8 +75,13 @@ export default function ResalePlotDetail() {
   async function setStatus(status) {
     const { error } = await sb.from("resale_plots").update({ status }).eq("id", plot.id);
     if (error) return showToast(friendlyError(error));
+    const wasSold = plot.status === "sold";
     setPlot({ ...plot, status });
-    showToast("✓ Status updated.");
+    if (status === "sold" && !wasSold) {
+      celebrateSale({ title: `Plot ${plot.plot_number} sold`, subtitle: [plot.scheme, plot.location].filter(Boolean).join(" · ") });
+    } else {
+      showToast("✓ Status updated.");
+    }
   }
 
   async function toggleArchive() {
@@ -199,7 +205,7 @@ export default function ResalePlotDetail() {
         <span className={`rounded-full px-3.5 py-1 text-[12.5px] font-bold ${st.cls}`}>{st.label}</span>
       </div>
       <div className="mt-1 text-right text-[11px] text-ink/35">Updated {formatDate(plot.updated_at)}</div>
-      <div className={`mt-1 flex items-center justify-end gap-1.5 text-[12px] ${isStale(plot) ? "font-semibold text-amber-700" : "text-ink/40"}`}>
+      <div className={`mt-1 flex items-center justify-end gap-1.5 text-[12px] ${isStale(plot) ? "font-semibold text-crimson-deep" : "text-ink/40"}`}>
         <Clock className="h-3.5 w-3.5" /> {confirmLabel(plot)}{isStale(plot) ? " · please check" : ""}
       </div>
 
@@ -218,7 +224,7 @@ export default function ResalePlotDetail() {
               <label className="flex min-h-[52px] cursor-pointer items-start gap-3 rounded-2xl border border-ink/10 bg-white px-4 py-3">
                 <input type="checkbox" className="mt-1 h-4 w-4 accent-stone-600" checked={!!plot.is_public} onChange={(e) => patchPlot({ is_public: e.target.checked }, e.target.checked ? "✓ Now on the public page." : "✓ Hidden from the public page.")} />
                 <span>
-                  <span className="flex items-center gap-1.5 text-[14px] font-semibold text-ink"><Globe className="h-4 w-4 text-sky-600" /> Show on the public page</span>
+                  <span className="flex items-center gap-1.5 text-[14px] font-semibold text-ink"><Globe className="h-4 w-4 text-crimson" /> Show on the public page</span>
                   <span className="block text-[12px] text-ink/45">
                     {plot.is_public ? `Live at ${publicPlotUrl(plot.public_code).replace(/^https?:\/\//, "")}. Owner details never appear.` : "Anyone with the link can see the details and site plan. Owner details never appear."}
                   </span>
@@ -227,11 +233,11 @@ export default function ResalePlotDetail() {
               <label className="flex min-h-[52px] cursor-pointer items-start gap-3 rounded-2xl border border-ink/10 bg-white px-4 py-3">
                 <input type="checkbox" className="mt-1 h-4 w-4 accent-stone-600" checked={!!plot.featured} onChange={(e) => patchPlot({ featured: e.target.checked }, e.target.checked ? "✓ Added to Plot of the week." : "✓ Removed from Plot of the week.")} />
                 <span>
-                  <span className="flex items-center gap-1.5 text-[14px] font-semibold text-ink"><Star className="h-4 w-4 text-amber-500" /> Plot of the week</span>
+                  <span className="flex items-center gap-1.5 text-[14px] font-semibold text-ink"><Star className="h-4 w-4 text-crimson" /> Plot of the week</span>
                   <span className="block text-[12px] text-ink/45">Shown first in the app and at the top of the public page.</span>
                 </span>
               </label>
-              <button onClick={() => patchPlot({ last_confirmed_at: new Date().toISOString() }, "✓ Marked as still available.")} className={`flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border text-[13.5px] font-semibold ${isStale(plot) ? "border-amber-300 bg-amber-50 text-amber-800" : "border-ink/10 bg-white text-ink/70"}`}>
+              <button onClick={() => patchPlot({ last_confirmed_at: new Date().toISOString() }, "✓ Marked as still available.")} className={`flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border text-[13.5px] font-semibold ${isStale(plot) ? "border-crimson/20 bg-crimson/[0.06] text-crimson-deep" : "border-ink/10 bg-white text-ink/70"}`}>
                 <Check className="h-4 w-4" /> Still available ✓
               </button>
             </div>
@@ -246,7 +252,7 @@ export default function ResalePlotDetail() {
                 </button>
               ))}
             </div>
-            <button onClick={() => setArchiveOpen(true)} className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 text-[13px] font-semibold text-red-600">
+            <button onClick={() => setArchiveOpen(true)} className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 text-[13px] font-semibold text-crimson">
               <Archive className="h-4 w-4" /> {plot.archived ? "Restore this listing" : "Archive this listing"}
             </button>
           </div>
@@ -287,20 +293,20 @@ export default function ResalePlotDetail() {
         </>
       )}
 
-      {/* The two main actions */}
-      <div className="sticky bottom-[calc(84px+env(safe-area-inset-bottom))] z-10 mt-6 md:bottom-4 grid gap-2.5 rounded-[22px] border border-ink/[0.06] bg-surface/95 p-3 shadow-lift backdrop-blur sm:grid-cols-2">
+      {/* The main actions: one compact row so it never hides the page */}
+      <div className="sticky bottom-[calc(92px+env(safe-area-inset-bottom))] z-10 mt-6 md:bottom-4 glass grid grid-cols-3 gap-1.5 rounded-[26px] p-1.5">
         <button
           onClick={() => setViewer(true)}
           disabled={!hasPlan}
-          className="min-h-[50px] rounded-full bg-stone-600 text-[14.5px] font-semibold text-white disabled:opacity-40"
+          className="flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-[20px] bg-crimson text-[12px] font-semibold text-white disabled:opacity-40"
         >
-          {hasPlan ? "View Site Plan" : "No Site Plan Yet"}
+          <MapIcon className="h-[17px] w-[17px]" /> {hasPlan ? "Site plan" : "No plan yet"}
         </button>
-        <button onClick={() => setShareOpen(true)} className="flex min-h-[50px] items-center justify-center gap-2 rounded-full border border-stone-100 bg-white text-[14.5px] font-semibold text-stone-700">
-          <Share2 className="h-4 w-4" /> Share this plot
+        <button onClick={() => setShareOpen(true)} className="flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-[20px] text-[12px] font-semibold text-crimson-deep active:bg-crimson/10">
+          <Share2 className="h-[17px] w-[17px]" /> Share
         </button>
-        <button onClick={() => setBrochureOpen(true)} className="flex min-h-[50px] items-center justify-center gap-2 rounded-full border border-stone-100 bg-stone-50 text-[14.5px] font-semibold text-stone-700 sm:col-span-2">
-          <FileText className="h-4 w-4" /> Customer Brochure (PDF)
+        <button onClick={() => setBrochureOpen(true)} className="flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-[20px] text-[12px] font-semibold text-crimson-deep active:bg-crimson/10">
+          <FileText className="h-[17px] w-[17px]" /> Brochure
         </button>
       </div>
 

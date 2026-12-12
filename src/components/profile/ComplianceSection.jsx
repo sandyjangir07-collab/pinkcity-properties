@@ -75,7 +75,7 @@ export default function ComplianceSection({ employee, isAdmin, canEdit, refreshK
               {doc && signedUrls[type] && (
                 <a href={signedUrls[type]} target="_blank" rel="noreferrer" className="text-xs text-stone-600">View file</a>
               )}
-              {doc?.admin_remarks && status === "rejected" && <div className="text-xs text-red-600">{doc.admin_remarks}</div>}
+              {doc?.admin_remarks && status === "rejected" && <div className="text-xs text-crimson">{doc.admin_remarks}</div>}
               <div className="flex gap-2 mt-0.5">
                 {canEdit && (status !== "approved" || !doc) && (
                   <>
@@ -161,14 +161,14 @@ function ReviewDocumentModal({ doc, signedUrl, onClose, onReviewed }) {
         <button
           disabled={busy}
           onClick={() => decide("approved")}
-          className="flex-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 py-3 text-sm font-semibold disabled:opacity-50"
+          className="flex-1 rounded-full bg-crimson/[0.06] text-crimson border border-crimson/20 py-3 text-sm font-semibold disabled:opacity-50"
         >
           ✓ Approve
         </button>
         <button
           disabled={busy || !remarks.trim()}
           onClick={() => decide("rejected")}
-          className="flex-1 rounded-full bg-red-50 text-red-600 border border-red-200 py-3 text-sm font-semibold disabled:opacity-50"
+          className="flex-1 rounded-full bg-crimson/[0.06] text-crimson border border-crimson/20 py-3 text-sm font-semibold disabled:opacity-50"
         >
           ✕ Reject
         </button>

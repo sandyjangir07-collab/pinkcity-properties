@@ -85,7 +85,7 @@ export default function CommissionSlabs() {
               <span className="block text-[10px] font-semibold tracking-wide uppercase text-ink/40 mb-1.5">Description</span>
               <textarea className="field-input min-h-[60px]" value={form.description} onChange={(e) => set("description", e.target.value)} />
             </div>
-            {err && <p className="text-sm text-red-600">{err}</p>}
+            {err && <p className="text-sm text-crimson">{err}</p>}
             <Button disabled={busy} type="submit">{busy ? "Adding…" : "Add Slab"}</Button>
           </form>
         </Card>

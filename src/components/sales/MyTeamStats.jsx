@@ -58,7 +58,7 @@ export default function MyTeamStats() {
         <StatCard value={formatINR(total)} label="Commission earned" Icon={BadgeIndianRupee} tone="emerald" />
       </div>
       <div className="mt-2.5 flex items-center justify-between text-[12px]">
-        <span className="font-medium text-emerald-700">{formatINR(month)} this month · {formatINR(paid)} paid · {formatINR(Math.max(total - paid, 0))} due</span>
+        <span className="font-medium text-crimson">{formatINR(month)} this month · {formatINR(paid)} paid · {formatINR(Math.max(total - paid, 0))} due</span>
         <Link to={`/employees/${employee.id}`} className="inline-flex items-center gap-0.5 font-semibold text-stone-600">
           View my sales <ChevronRight className="h-3.5 w-3.5" />
         </Link>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Bell, BellRing, Check } from "lucide-react";
 import { sb } from "../lib/supabase";
@@ -61,6 +61,15 @@ export default function NotificationBell() {
 
   const unreadCount = (notifications || []).filter((n) => !n.is_read).length;
 
+  // The bell gives a little shake when there is something new to read.
+  const prevUnread = useRef(null);
+  const [shake, setShake] = useState(0);
+  useEffect(() => {
+    if (notifications === null) return;
+    if (prevUnread.current === null ? unreadCount > 0 : unreadCount > prevUnread.current) setShake((k) => k + 1);
+    prevUnread.current = unreadCount;
+  }, [unreadCount, notifications]);
+
   if (status === "unsupported") return null;
 
   return (
@@ -68,11 +77,13 @@ export default function NotificationBell() {
       {status === "subscribed" ? (
         <button
           onClick={() => setOpen((o) => !o)}
-          className="relative w-10 h-10 rounded-full border border-ink/10 bg-white flex items-center justify-center text-ink hover:bg-ink/[0.03] transition-colors"
+          className="relative w-10 h-10 rounded-full flex items-center justify-center text-ink hover:bg-crimson/[0.08] transition-colors"
           aria-label="Notifications"
         >
-          <Bell className="w-[18px] h-[18px]" />
-          {unreadCount > 0 && <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-crimson" />}
+          <motion.span key={shake} className="inline-flex origin-top" animate={shake ? { rotate: [0, 18, -16, 12, -8, 0] } : undefined} transition={{ duration: 0.9, ease: "easeInOut" }}>
+            <Bell className="w-[18px] h-[18px]" />
+          </motion.span>
+          {unreadCount > 0 && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 18 }} className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-crimson" />}
         </button>
       ) : (
         <button
@@ -80,7 +91,7 @@ export default function NotificationBell() {
           disabled={enabling}
           aria-label="Enable notifications"
           title="Enable notifications"
-          className="relative w-10 h-10 rounded-full border border-ink/10 bg-white flex items-center justify-center text-brass hover:bg-brass/10 transition-colors disabled:opacity-50"
+          className="relative w-10 h-10 rounded-full flex items-center justify-center text-crimson hover:bg-crimson/[0.08] transition-colors disabled:opacity-50"
         >
           <BellRing className={`w-[18px] h-[18px] ${enabling ? "animate-pulse" : ""}`} />
           <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-crimson" />

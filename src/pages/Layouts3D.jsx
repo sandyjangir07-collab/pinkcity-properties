@@ -140,7 +140,7 @@ export default function Layouts3D() {
       <h1 className="font-display text-[22px] text-ink">3D Layouts</h1>
       {LAYOUTS_3D.map((l) => (
         <Link key={l.key} to={`/layouts/${l.key}`} className="flex items-center gap-3 rounded-2xl border border-ink/10 bg-white p-4 no-underline">
-          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-violet-100 text-violet-600"><Box className="h-5 w-5" /></span>
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-crimson/10 text-crimson"><Box className="h-5 w-5" /></span>
           <span className="min-w-0 flex-1">
             <span className="block font-semibold text-ink">{l.name}</span>
             <span className="block truncate text-xs text-ink/45">{l.area}</span>

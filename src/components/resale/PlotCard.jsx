@@ -16,9 +16,9 @@ export function PlotBadges({ p, showPublic }) {
   const stale = isStale(p);
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      {p.featured && <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10.5px] font-bold text-amber-800"><Star className="h-3 w-3 fill-current" /> Plot of the week</span>}
-      {showPublic && p.is_public && <span className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2 py-0.5 text-[10.5px] font-bold text-sky-800"><Globe className="h-3 w-3" /> Public</span>}
-      <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${stale ? "bg-amber-100 text-amber-800" : "text-ink/40"}`}>
+      {p.featured && <span className="inline-flex items-center gap-1 rounded-full bg-crimson/10 px-2 py-0.5 text-[10.5px] font-bold text-crimson-deep"><Star className="h-3 w-3 fill-current" /> Plot of the week</span>}
+      {showPublic && p.is_public && <span className="inline-flex items-center gap-1 rounded-full bg-crimson/10 px-2 py-0.5 text-[10.5px] font-bold text-crimson-deep"><Globe className="h-3 w-3" /> Public</span>}
+      <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${stale ? "bg-crimson/10 text-crimson-deep" : "text-ink/40"}`}>
         <Clock className="h-3 w-3" /> {confirmLabel(p)}{stale ? " · check it" : ""}
       </span>
     </div>

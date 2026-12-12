@@ -165,8 +165,8 @@ function SchedCard({ visit: v, isToday, onDone, onCancel, onOpen }) {
         )}
         {v.status === "scheduled" && (
           <div className="flex gap-1.5">
-            <button onClick={() => onDone(v.id)} className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2.5 py-1.5">✓ Done</button>
-            <button onClick={() => onCancel(v.id)} className="text-[11px] font-semibold text-red-600 bg-red-50 border border-red-200 rounded-full px-2.5 py-1.5">Cancel</button>
+            <button onClick={() => onDone(v.id)} className="text-[11px] font-semibold text-crimson bg-crimson/[0.06] border border-crimson/20 rounded-full px-2.5 py-1.5">✓ Done</button>
+            <button onClick={() => onCancel(v.id)} className="text-[11px] font-semibold text-crimson bg-crimson/[0.06] border border-crimson/20 rounded-full px-2.5 py-1.5">Cancel</button>
           </div>
         )}
       </div>

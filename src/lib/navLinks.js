@@ -1,6 +1,6 @@
 import {
   Users, Calendar, Phone, PhoneCall, Home as HomeIcon, Ticket, CalendarClock,
-  FileText, Box, TrendingUp, Newspaper, CheckCircle, BadgeIndianRupee, Receipt, MapPinned, Banknote, UserCheck,
+  FileText, Box, Compass, TrendingUp, Newspaper, CheckCircle, BadgeIndianRupee, Receipt, MapPinned, Banknote, UserCheck,
 } from "lucide-react";
 
 export const NAV_LINKS = [
@@ -14,6 +14,7 @@ export const NAV_LINKS = [
   { to: "/layouts", label: "3D Layouts", Icon: Box, accent: "jali" },
   { to: "/resale", label: "Resale Plots", Icon: MapPinned, accent: "jali" },
   { to: "/schedule", label: "Schedule", Icon: CalendarClock, accent: "jali" },
+  { to: "/compass", label: "Compass", Icon: Compass, accent: "jali" },
   { to: "/quotation", label: "Quotation", Icon: FileText, accent: "brass" },
   { to: "/sales", label: "Sales", Icon: Receipt, accent: "brass", adminOnly: true },
   { to: "/commissions", label: "Commissions", Icon: Banknote, accent: "brass", adminOnly: true },

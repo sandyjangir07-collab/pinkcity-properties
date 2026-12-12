@@ -38,7 +38,7 @@ export default function Menu() {
       {q && <p className="mt-3 text-[12.5px] text-ink/45">{shown} module{shown === 1 ? "" : "s"} found</p>}
 
       {sections.length === 0 && (
-        <div className="mt-5 rounded-2xl border border-ink/[0.06] bg-surface p-10 text-center">
+        <div className="mt-5 glass rounded-2xl p-10 text-center">
           <div className="text-[15px] font-semibold text-ink">No module matches "{q}"</div>
           <p className="mt-1.5 text-[13px] text-ink/45">Try a simpler word, like leads, plots or team.</p>
           <button onClick={() => setQ("")} className="mt-4 min-h-[44px] rounded-full bg-stone-600 px-6 text-[13px] font-semibold text-white">Clear search</button>
@@ -60,10 +60,10 @@ export default function Menu() {
                 <Link
                   key={m.to}
                   to={m.to}
-                  className="flex min-h-[68px] items-center gap-3.5 rounded-[22px] border border-ink/[0.05] bg-surface px-4 py-3 shadow-soft transition-all active:scale-[0.99] hover:-translate-y-0.5 hover:shadow-lift"
+                  className="flex min-h-[68px] items-center gap-3.5 glass rounded-[22px] px-4 py-3 transition-all active:scale-[0.99] hover:-translate-y-0.5"
                 >
-                  <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${m.tone.bg}`}>
-                    <m.Icon className={`h-[19px] w-[19px] ${m.tone.text}`} />
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-crimson/10">
+                    <m.Icon className="h-[19px] w-[19px] text-crimson" />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[14.5px] font-semibold text-ink">{m.label}</span>

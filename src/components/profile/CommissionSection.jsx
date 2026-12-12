@@ -72,7 +72,7 @@ export default function CommissionSection({ employee, refreshKey }) {
         <StatCard label="All-Time Commission" value={`₹${stats.totalCommission.toLocaleString("en-IN")}`} tone="brass" />
       </div>
 
-      <CommissionBalance employeeId={employee.id} earned={stats.totalCommission} monthEarned={stats.thisMonthCommission} canConfirm={me?.id === employee.id} />
+      <div className="mt-3 overflow-hidden rounded-[22px] border border-ink/[0.06] bg-white/50"><CommissionBalance glass employeeId={employee.id} earned={stats.totalCommission} monthEarned={stats.thisMonthCommission} canConfirm={me?.id === employee.id} /></div>
 
       {deals.length > 0 && (
         <div className="mt-5">
@@ -84,7 +84,7 @@ export default function CommissionSection({ employee, refreshKey }) {
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="truncate text-[14px] font-semibold text-ink">{d.buyer_name || "—"}</span>
-                    {d.closed && <span className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">Closed</span>}
+                    {d.closed && <span className="shrink-0 rounded-full bg-crimson/10 px-2 py-0.5 text-[10px] font-bold text-crimson">Closed</span>}
                   </div>
                   {d.plots.map((p, i) => (
                     <div key={i} className="mt-0.5 text-[12px] text-ink/50">{plotLabel(p)}</div>
@@ -93,15 +93,15 @@ export default function CommissionSection({ employee, refreshKey }) {
                 </div>
                 <div className="shrink-0 text-right">
                   {d.sale_amount != null && <div className="text-[13px] font-semibold text-ink">{formatINR(d.sale_amount)}</div>}
-                  <div className="mt-0.5 text-[11.5px] font-medium text-emerald-700">+ {formatINR(d.commission)}</div>
+                  <div className="mt-0.5 text-[11.5px] font-medium text-crimson">+ {formatINR(d.commission)}</div>
                 </div>
               </div>
               <button
                 onClick={() => setOpenKey(openKey === d.key ? null : d.key)}
-                className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-violet-200 bg-violet-50 px-3 py-1 text-[11.5px] font-semibold text-violet-700"
+                className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-crimson/20 bg-crimson/[0.06] px-3 py-1 text-[11.5px] font-semibold text-crimson-deep"
               >
                 {formatINR(d.received)} received{d.paymentCount > 0 ? ` · ${d.paymentCount} payment${d.paymentCount === 1 ? "" : "s"}` : ""}
-                <span className="text-violet-400">{openKey === d.key ? "▴" : "▾"}</span>
+                <span className="text-crimson">{openKey === d.key ? "▴" : "▾"}</span>
               </button>
               {openKey === d.key && <PaymentHistory sale={d} />}
               </div>

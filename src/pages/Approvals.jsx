@@ -81,10 +81,10 @@ export default function Approvals() {
                   </div>
                 </Link>
                 <div className="flex gap-1.5 shrink-0">
-                  <button onClick={() => respondProfile(p.id, true)} className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                  <button onClick={() => respondProfile(p.id, true)} className="w-8 h-8 rounded-full bg-crimson text-white flex items-center justify-center">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12" /></svg>
                   </button>
-                  <button onClick={() => respondProfile(p.id, false)} className="w-8 h-8 rounded-full bg-red-50 text-red-600 flex items-center justify-center">
+                  <button onClick={() => respondProfile(p.id, false)} className="w-8 h-8 rounded-full bg-crimson/10 text-crimson flex items-center justify-center">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M18 6 6 18M6 6l12 12" /></svg>
                   </button>
                 </div>
@@ -101,10 +101,10 @@ export default function Approvals() {
               <div key={h.id} className="flex items-center justify-between gap-2">
                 <div className="text-sm text-ink">{names[h.junior_id]?.full_name || "—"} reports to {names[h.senior_id]?.full_name || "—"}</div>
                 <div className="flex gap-1.5 shrink-0">
-                  <button onClick={() => respondHierarchy(h.id, true)} className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                  <button onClick={() => respondHierarchy(h.id, true)} className="w-8 h-8 rounded-full bg-crimson text-white flex items-center justify-center">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12" /></svg>
                   </button>
-                  <button onClick={() => respondHierarchy(h.id, false)} className="w-8 h-8 rounded-full bg-red-50 text-red-600 flex items-center justify-center">
+                  <button onClick={() => respondHierarchy(h.id, false)} className="w-8 h-8 rounded-full bg-crimson/10 text-crimson flex items-center justify-center">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M18 6 6 18M6 6l12 12" /></svg>
                   </button>
                 </div>

@@ -72,14 +72,14 @@ export default function PayoutSheet({ open, row, onClose, onChanged }) {
 
       <div className="grid grid-cols-3 gap-2">
         <div className="rounded-2xl bg-gradient-to-br from-stone-500 to-stone-700 p-3 text-white"><div className="whitespace-nowrap font-display font-semibold leading-tight" style={{ fontSize: fitFont(formatINR(earned), 17, 8) }}>{formatINR(earned)}</div><div className="mt-1 text-[9px] font-bold uppercase tracking-[0.1em] text-white/70">Earned</div></div>
-        <div className="rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-700 p-3 text-white"><div className="whitespace-nowrap font-display font-semibold leading-tight" style={{ fontSize: fitFont(formatINR(paid), 17, 8) }}>{formatINR(paid)}</div><div className="mt-1 text-[9px] font-bold uppercase tracking-[0.1em] text-white/70">Paid</div></div>
-        <div className={`rounded-2xl p-3 text-white ${due > 0 ? "bg-gradient-to-br from-amber-500 to-orange-600" : "bg-gradient-to-br from-slate-400 to-slate-500"}`}><div className="whitespace-nowrap font-display font-semibold leading-tight" style={{ fontSize: fitFont(formatINR(Math.abs(due)), 17, 8) }}>{formatINR(Math.abs(due))}</div><div className="mt-1 text-[9px] font-bold uppercase tracking-[0.1em] text-white/75">{due < 0 ? "Advance" : "Still due"}</div></div>
+        <div className="rounded-2xl bg-gradient-to-br from-[#C93066] to-[#B01F4F] p-3 text-white"><div className="whitespace-nowrap font-display font-semibold leading-tight" style={{ fontSize: fitFont(formatINR(paid), 17, 8) }}>{formatINR(paid)}</div><div className="mt-1 text-[9px] font-bold uppercase tracking-[0.1em] text-white/70">Paid</div></div>
+        <div className={`rounded-2xl p-3 text-white ${due > 0 ? "bg-gradient-to-br from-[#B01F4F] to-[#8E1640]" : "bg-gradient-to-br from-[#E36E92] to-[#C43868]"}`}><div className="whitespace-nowrap font-display font-semibold leading-tight" style={{ fontSize: fitFont(formatINR(Math.abs(due)), 17, 8) }}>{formatINR(Math.abs(due))}</div><div className="mt-1 text-[9px] font-bold uppercase tracking-[0.1em] text-white/75">{due < 0 ? "Advance" : "Still due"}</div></div>
       </div>
 
       {(awaiting > 0 || disputed > 0) && (
-        <div className="mt-3 space-y-1 rounded-2xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[12.5px]">
-          {awaiting > 0 && <div className="text-amber-800">{formatINR(awaiting)} paid and awaiting {row.name}'s confirmation</div>}
-          {disputed > 0 && <div className="font-semibold text-red-600">{formatINR(disputed)} reported as NOT received. It isn't counted as paid until it's sorted out.</div>}
+        <div className="mt-3 space-y-1 rounded-2xl border border-crimson/20 bg-crimson/[0.06] px-3.5 py-2.5 text-[12.5px]">
+          {awaiting > 0 && <div className="text-crimson-deep">{formatINR(awaiting)} paid and awaiting {row.name}'s confirmation</div>}
+          {disputed > 0 && <div className="font-semibold text-crimson">{formatINR(disputed)} reported as NOT received. It isn't counted as paid until it's sorted out.</div>}
         </div>
       )}
 
@@ -95,8 +95,8 @@ export default function PayoutSheet({ open, row, onClose, onChanged }) {
             <button key={m} type="button" onClick={() => setNote(m)} className={`rounded-full border px-3 py-1.5 text-[11.5px] font-medium ${note === m ? "border-stone-600 bg-stone-50 text-stone-700" : "border-ink/10 text-ink/50"}`}>{m}</button>
           ))}
         </div>
-        {over && <p className="text-[12px] text-amber-700">This is more than the {formatINR(Math.max(due, 0))} currently due. It will be recorded as an advance.</p>}
-        <button onClick={pay} disabled={busy || !(Number(amount) > 0)} className="min-h-[48px] w-full rounded-full bg-emerald-600 text-[14px] font-semibold text-white disabled:opacity-40">
+        {over && <p className="text-[12px] text-crimson-deep">This is more than the {formatINR(Math.max(due, 0))} currently due. It will be recorded as an advance.</p>}
+        <button onClick={pay} disabled={busy || !(Number(amount) > 0)} className="min-h-[48px] w-full rounded-full bg-crimson text-[14px] font-semibold text-white disabled:opacity-40">
           {busy ? "Saving…" : "Save payout"}
         </button>
       </div>
@@ -116,7 +116,7 @@ export default function PayoutSheet({ open, row, onClose, onChanged }) {
                       {p.status === "confirmed" ? (
                         <span title="Confirmed by the associate, so it can't be deleted" className="flex h-7 w-7 items-center justify-center text-ink/30"><Lock className="h-3.5 w-3.5" /></span>
                       ) : (
-                        <button onClick={() => remove(p.id)} aria-label="Delete payout" className={`flex h-7 items-center justify-center rounded-full text-[10.5px] font-semibold ${confirmId === p.id ? "bg-red-500 px-2.5 text-white" : "w-7 text-ink/35 hover:text-red-500"}`}>
+                        <button onClick={() => remove(p.id)} aria-label="Delete payout" className={`flex h-7 items-center justify-center rounded-full text-[10.5px] font-semibold ${confirmId === p.id ? "bg-crimson px-2.5 text-white" : "w-7 text-ink/35 hover:text-crimson"}`}>
                           {confirmId === p.id ? "Delete?" : <Trash2 className="h-3.5 w-3.5" />}
                         </button>
                       )}
@@ -125,7 +125,7 @@ export default function PayoutSheet({ open, row, onClose, onChanged }) {
                   <div className="mt-1 flex flex-wrap items-center gap-2">
                     <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${st.cls}`}>{st.label}</span>
                     {p.status === "confirmed" && p.responded_at && <span className="text-[11px] text-ink/40">on {formatDate(p.responded_at)}</span>}
-                    {p.status === "disputed" && p.response_note && <span className="text-[11.5px] text-red-600">"{p.response_note}"</span>}
+                    {p.status === "disputed" && p.response_note && <span className="text-[11.5px] text-crimson">"{p.response_note}"</span>}
                   </div>
                 </div>
               );
@@ -145,8 +145,8 @@ export default function PayoutSheet({ open, row, onClose, onChanged }) {
               <div key={m.key} className="grid grid-cols-[1.3fr_1fr_1fr_1fr] gap-2 border-t border-ink/[0.05] px-3.5 py-2">
                 <span className="font-medium text-ink/80">{monthLabel(m.key)}</span>
                 <span className="text-right text-ink/70">{formatINR(m.earned)}</span>
-                <span className="text-right text-emerald-700">{formatINR(m.paid)}</span>
-                <span className={`text-right font-semibold ${m.balance > 0 ? "text-amber-700" : "text-ink/50"}`}>{formatINR(Math.abs(m.balance))}</span>
+                <span className="text-right text-crimson">{formatINR(m.paid)}</span>
+                <span className={`text-right font-semibold ${m.balance > 0 ? "text-crimson-deep" : "text-ink/50"}`}>{formatINR(Math.abs(m.balance))}</span>
               </div>
             ))}
           </div>

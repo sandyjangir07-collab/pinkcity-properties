@@ -187,7 +187,7 @@ export default function LeadFormModal({ target, onClose, onSaved }) {
             <p className="mt-2 text-[11.5px] text-ink/40">To close a lead, open it and use the Stage buttons — it asks which plot was sold.</p>
           )}
         </Field>
-        {err && <p className="text-sm text-red-600">{err}</p>}
+        {err && <p className="text-sm text-crimson">{err}</p>}
         <Button disabled={busy} type="submit" className="w-full">{busy ? "Saving…" : "Save Lead"}</Button>
       </form>
     </Sheet>

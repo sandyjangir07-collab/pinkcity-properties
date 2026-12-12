@@ -20,11 +20,7 @@ export function actionItems(c, isAdmin) {
   return items.filter((i) => i.n > 0);
 }
 
-export const TONE_CLASSES = {
-  red: { bg: "bg-red-50", ring: "border-red-100", icon: "bg-red-100 text-red-600", chip: "bg-red-100 text-red-700" },
-  amber: { bg: "bg-amber-50", ring: "border-amber-100", icon: "bg-amber-100 text-amber-700", chip: "bg-amber-100 text-amber-800" },
-  teal: { bg: "bg-teal-50", ring: "border-teal-100", icon: "bg-teal-100 text-teal-700", chip: "bg-teal-100 text-teal-800" },
-  emerald: { bg: "bg-emerald-50", ring: "border-emerald-100", icon: "bg-emerald-100 text-emerald-700", chip: "bg-emerald-100 text-emerald-800" },
-  violet: { bg: "bg-violet-50", ring: "border-violet-100", icon: "bg-violet-100 text-violet-700", chip: "bg-violet-100 text-violet-800" },
-  blue: { bg: "bg-blue-50", ring: "border-blue-100", icon: "bg-blue-100 text-blue-700", chip: "bg-blue-100 text-blue-800" },
-};
+// Pink only: urgent items get the deep pink, everything else a soft pink tint.
+const URGENT = { bg: "bg-crimson/[0.08]", ring: "border-crimson/25", icon: "bg-crimson text-white", chip: "bg-crimson/15 text-crimson-deep" };
+const SOFT = { bg: "bg-white/60", ring: "border-crimson/10", icon: "bg-crimson/10 text-crimson", chip: "bg-crimson/10 text-crimson-deep" };
+export const TONE_CLASSES = { red: URGENT, amber: SOFT, teal: SOFT, emerald: SOFT, violet: SOFT, blue: SOFT };

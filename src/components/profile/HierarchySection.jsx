@@ -111,10 +111,10 @@ export default function HierarchySection({ employee, isAdmin, canEdit, refreshKe
                 <div key={r.id} className="flex items-center justify-between">
                   <div className="text-sm text-ink">{other?.full_name || "Unknown"} as {asSenior ? "senior" : "associate"}</div>
                   <div className="flex gap-1.5">
-                    <button onClick={() => respond(r.id, true)} className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                    <button onClick={() => respond(r.id, true)} className="w-8 h-8 rounded-full bg-crimson/[0.06] text-crimson flex items-center justify-center">
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12" /></svg>
                     </button>
-                    <button onClick={() => respond(r.id, false)} className="w-8 h-8 rounded-full bg-red-50 text-red-600 flex items-center justify-center">
+                    <button onClick={() => respond(r.id, false)} className="w-8 h-8 rounded-full bg-crimson/[0.06] text-crimson flex items-center justify-center">
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M18 6 6 18M6 6l12 12" /></svg>
                     </button>
                   </div>
@@ -139,7 +139,7 @@ export default function HierarchySection({ employee, isAdmin, canEdit, refreshKe
             <button
               onClick={removeLink}
               disabled={removing}
-              className="min-h-[50px] w-full rounded-full border border-red-200 bg-red-50 text-[14.5px] font-semibold text-red-600 disabled:opacity-50"
+              className="min-h-[50px] w-full rounded-full border border-crimson/20 bg-crimson/[0.06] text-[14.5px] font-semibold text-crimson disabled:opacity-50"
             >
               {removing ? "Removing…" : "Yes, remove"}
             </button>
@@ -187,7 +187,7 @@ function PersonList({ title, items, canRemove, onRemove }) {
                 onClick={() => onRemove({ person: p, rowId })}
                 aria-label={`Remove ${p.full_name}`}
                 title="Remove"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink/35 transition-colors hover:bg-red-50 hover:text-red-600 active:scale-95"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink/35 transition-colors hover:bg-crimson/[0.06] hover:text-crimson active:scale-95"
               >
                 <X className="h-4 w-4" />
               </button>

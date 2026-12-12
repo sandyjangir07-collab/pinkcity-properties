@@ -29,7 +29,7 @@ export default function BulkBar({ count, total, busy, onApply, onSelectAll, onCl
         <button
           disabled={busy || count === 0}
           onClick={() => (confirmArchive ? apply({ archived: true }) : setConfirmArchive(true))}
-          className={`${btn} ${confirmArchive ? "!border-red-500 !bg-red-500 !text-white" : "!text-red-600"}`}
+          className={`${btn} ${confirmArchive ? "!border-crimson/40 !bg-crimson !text-white" : "!text-crimson"}`}
         >
           {confirmArchive ? `Tap again to archive ${count}` : "Archive"}
         </button>

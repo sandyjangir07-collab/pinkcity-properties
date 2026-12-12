@@ -309,7 +309,7 @@ export default function ResalePlots() {
           <button
             key={c.id}
             onClick={() => setQuick(c.id)}
-            className={`min-h-[38px] shrink-0 rounded-full border px-4 text-[12.5px] font-semibold ${quick === c.id ? "border-stone-600 bg-stone-600 text-white" : c.id === "stale" && counts.stale > 0 ? "border-amber-300 bg-amber-50 text-amber-800" : "border-ink/10 bg-white text-ink/60"}`}
+            className={`min-h-[38px] shrink-0 rounded-full border px-4 text-[12.5px] font-semibold ${quick === c.id ? "border-stone-600 bg-stone-600 text-white" : c.id === "stale" && counts.stale > 0 ? "border-crimson/20 bg-crimson/[0.06] text-crimson-deep" : "border-ink/10 bg-white text-ink/60"}`}
           >
             {c.label}
           </button>
@@ -319,11 +319,11 @@ export default function ResalePlots() {
       {/* Plot of the week */}
       {featured.length > 0 && quick === "all" && !filtersActive && (
         <div className="mt-6">
-          <div className="mb-2 flex items-center gap-1.5 text-[13px] font-bold text-amber-800"><Star className="h-4 w-4 fill-amber-400 text-amber-500" /> Plot of the week</div>
+          <div className="mb-2 flex items-center gap-1.5 text-[13px] font-bold text-crimson-deep"><Star className="h-4 w-4 fill-crimson text-crimson" /> Plot of the week</div>
           <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
             {featured.map((p) => (
-              <Link key={p.id} to={`/resale/${p.id}`} className="flex w-[270px] shrink-0 items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50/60 p-3 shadow-soft">
-                <span className="flex h-[62px] w-[56px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white text-amber-700/60">
+              <Link key={p.id} to={`/resale/${p.id}`} className="flex w-[270px] shrink-0 items-center gap-3 rounded-2xl border border-crimson/20 bg-crimson/[0.06] p-3 shadow-soft">
+                <span className="flex h-[62px] w-[56px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white text-crimson-deep">
                   {thumbs[thumbPathOf(p)] ? <img src={thumbs[thumbPathOf(p)]} alt="" loading="lazy" className="h-full w-full object-cover" /> : <MapIcon className="h-6 w-6" />}
                 </span>
                 <span className="min-w-0 flex-1">
@@ -368,7 +368,7 @@ export default function ResalePlots() {
       </div>
 
       {error && (
-        <div className="mt-4 rounded-2xl border border-red-200 bg-red-50 p-5 text-center text-[13.5px] text-red-700">
+        <div className="mt-4 rounded-2xl border border-crimson/20 bg-crimson/[0.06] p-5 text-center text-[13.5px] text-crimson-deep">
           Couldn't load the plots. {error}
           <button onClick={load} className="mt-3 block w-full text-[13px] font-semibold underline">Try again</button>
         </div>

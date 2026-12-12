@@ -91,12 +91,12 @@ export default function CloseDealPanel({ lead, onClosed, onSkip, onCancel }) {
   }
 
   return (
-    <div className="mt-3 rounded-[22px] border border-emerald-200 bg-emerald-50/50 p-4">
+    <div className="mt-3 rounded-[22px] border border-crimson/20 bg-crimson/[0.06] p-4">
       <div className="flex items-center gap-2">
-        <MapPin className="h-[16px] w-[16px] text-emerald-700" />
-        <span className="text-[13px] font-semibold text-emerald-800">Which plot closed?</span>
+        <MapPin className="h-[16px] w-[16px] text-crimson" />
+        <span className="text-[13px] font-semibold text-crimson">Which plot closed?</span>
       </div>
-      <p className="mt-1 text-[12px] leading-relaxed text-emerald-800/70">
+      <p className="mt-1 text-[12px] leading-relaxed text-crimson">
         This submits a token for admin review, same as Plots &amp; Tokens — so the deal counts toward monthly earnings.
       </p>
 
@@ -122,7 +122,7 @@ export default function CloseDealPanel({ lead, onClosed, onSkip, onCancel }) {
         )}
 
         {selectedUnit && (
-          <div className="rounded-xl border border-emerald-200 bg-white px-3.5 py-2.5 text-[12.5px] text-ink/70">
+          <div className="rounded-xl border border-crimson/20 bg-white px-3.5 py-2.5 text-[12.5px] text-ink/70">
             Plot area: <span className="font-semibold text-ink">{selectedUnit.unit_size || "—"}</span>
           </div>
         )}
@@ -132,7 +132,7 @@ export default function CloseDealPanel({ lead, onClosed, onSkip, onCancel }) {
           <input id="close-deal-photo-camera" type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => pickPhoto(e.target.files[0])} />
           <div
             onClick={() => document.getElementById("close-deal-photo").click()}
-            className="relative rounded-2xl border border-dashed border-emerald-300 bg-white overflow-hidden flex flex-col items-center justify-center gap-1 py-6 cursor-pointer"
+            className="relative rounded-2xl border border-dashed border-crimson/20 bg-white overflow-hidden flex flex-col items-center justify-center gap-1 py-6 cursor-pointer"
           >
             {photoPreview ? (
               <img src={photoPreview} alt="" className="absolute inset-0 w-full h-full object-cover" />
@@ -154,13 +154,13 @@ export default function CloseDealPanel({ lead, onClosed, onSkip, onCancel }) {
         </div>
       </div>
 
-      {err && <p className="mt-2.5 text-[12px] text-red-600">{err}</p>}
+      {err && <p className="mt-2.5 text-[12px] text-crimson">{err}</p>}
 
       <div className="mt-3.5 flex gap-2">
         <button
           onClick={submit}
           disabled={!ready || busy}
-          className="flex-1 rounded-full bg-emerald-600 py-2.5 text-[12.5px] font-semibold text-white active:scale-95 transition-transform disabled:opacity-50"
+          className="flex-1 rounded-full bg-crimson py-2.5 text-[12.5px] font-semibold text-white active:scale-95 transition-transform disabled:opacity-50"
         >
           {busy ? "Submitting…" : "Submit for approval"}
         </button>

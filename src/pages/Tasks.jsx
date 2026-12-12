@@ -126,8 +126,8 @@ export default function Tasks() {
           {counts === null ? (
             <div className="flex justify-center py-8"><BrandedLoader size={22} /></div>
           ) : items.length === 0 ? (
-            <div className="flex items-center gap-3.5 rounded-[22px] border border-emerald-100 bg-emerald-50 p-5">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700"><CheckCircle2 className="h-5 w-5" /></span>
+            <div className="flex items-center gap-3.5 rounded-[22px] border border-crimson/20 bg-crimson/[0.06] p-5">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-crimson/10 text-crimson"><CheckCircle2 className="h-5 w-5" /></span>
               <div>
                 <div className="text-[14.5px] font-semibold text-ink">All clear</div>
                 <div className="text-[12.5px] text-ink/50">Nothing is waiting on you right now.</div>
@@ -181,7 +181,7 @@ export default function Tasks() {
               const cls = "flex w-full items-center gap-3.5 rounded-2xl border border-ink/[0.06] bg-surface p-3.5 text-left shadow-soft";
               const inner = (
                 <>
-                  <span className={`flex h-12 w-11 shrink-0 flex-col items-center justify-center rounded-xl ${isToday ? "bg-teal-100 text-teal-800" : "bg-stone-50 text-stone-700"}`}>
+                  <span className={`flex h-12 w-11 shrink-0 flex-col items-center justify-center rounded-xl ${isToday ? "bg-crimson/10 text-crimson-deep" : "bg-stone-50 text-stone-700"}`}>
                     <span className="font-display text-[18px] font-semibold leading-none">{d.getDate()}</span>
                     <span className="mt-0.5 text-[9px] font-bold uppercase tracking-wider">{d.toLocaleDateString("en-IN", { month: "short" })}</span>
                   </span>
@@ -190,7 +190,7 @@ export default function Tasks() {
                     <span className="block truncate text-[12px] text-ink/45">{v.listing_title || "Site visit"}{v.visit_time ? ` · ${v.visit_time}` : ""}</span>
                     {v.lead_id && <span className="mt-0.5 block text-[11px] font-semibold text-stone-600">View lead &amp; notes</span>}
                   </span>
-                  {isToday && <span className="shrink-0 rounded-full bg-teal-100 px-2.5 py-1 text-[10px] font-bold text-teal-800">Today</span>}
+                  {isToday && <span className="shrink-0 rounded-full bg-crimson/10 px-2.5 py-1 text-[10px] font-bold text-crimson-deep">Today</span>}
                   <ChevronRight className="h-4 w-4 shrink-0 text-ink/25" />
                 </>
               );

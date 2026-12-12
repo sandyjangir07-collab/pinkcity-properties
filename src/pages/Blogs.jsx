@@ -78,7 +78,7 @@ export default function Blogs() {
                 <div className="p-4">
                   <div className="text-sm font-medium text-ink">{p.title}</div>
                   <div className="text-xs text-ink/45 mt-1">
-                    {p.category} · {dateStr} · {p.read_time_mins || 3} min{p.featured ? " · ⭐ Featured" : ""}
+                    {p.category} · {dateStr} · {p.read_time_mins || 3} min{p.featured ? " · Featured" : ""}
                   </div>
                   <div className="my-2.5">
                     <Pill tone={p.status === "published" ? "green" : "yellow"}>{p.status === "published" ? "● Published" : "◐ Draft"}</Pill>
@@ -88,7 +88,7 @@ export default function Blogs() {
                       Preview
                     </a>
                     <button onClick={() => setFormTarget(p.id)} className="text-xs font-medium text-ink/60 border border-ink/10 rounded-full px-3 py-1.5">Edit</button>
-                    <button onClick={() => handleDelete(p.id)} className="text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-full px-3 py-1.5">Delete</button>
+                    <button onClick={() => handleDelete(p.id)} className="text-xs font-semibold text-crimson bg-crimson/[0.06] border border-crimson/20 rounded-full px-3 py-1.5">Delete</button>
                   </div>
                 </div>
               </motion.div>

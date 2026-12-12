@@ -78,11 +78,11 @@ export default function ShareSheet({ open, plot, onClose, onBrochure, onMakePubl
             <Option Icon={Copy} title="Copy link" hint={link.replace(/^https?:\/\//, "")} onClick={copyLink} />
           </>
         ) : (
-          <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-[12.5px] text-amber-900">
+          <div className="rounded-2xl border border-crimson/20 bg-crimson/[0.06] px-4 py-3 text-[12.5px] text-crimson-deep">
             <div className="flex items-center gap-2 font-semibold"><Globe className="h-4 w-4" /> Not on the public page yet</div>
             <p className="mt-1">{isAdmin ? "Make it public to get a shareable link and show it on the website catalogue." : "Ask your admin to make this plot public if you want to send a link. You can still send the picture, details or brochure."}</p>
             {isAdmin && onMakePublic && (
-              <button onClick={onMakePublic} className="mt-2.5 min-h-[40px] rounded-full bg-amber-600 px-4 text-[12.5px] font-semibold text-white">Make public</button>
+              <button onClick={onMakePublic} className="mt-2.5 min-h-[40px] rounded-full bg-crimson px-4 text-[12.5px] font-semibold text-white">Make public</button>
             )}
           </div>
         )}

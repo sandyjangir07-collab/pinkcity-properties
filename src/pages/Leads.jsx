@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion, useAnimationControls } from "framer-motion";
+import { AnimatePresence, motion, useAnimationControls, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import { Phone, MessageCircle, Search, Plus, Trash2, Clock, ChevronDown, CheckCheck, Star } from "lucide-react";
 import { sb } from "../lib/supabase";
 import { useAuth } from "../hooks/useAuth";
 import { useToast } from "../hooks/useToast";
 import { STATUS_TEXT, SOURCE_LABELS, isStaleLead, timeAgo, waNumberFor } from "../lib/leadConstants";
 import { leadScore } from "../lib/leadScore";
-import { JOURNEY, journeyStep, isOpenLead, isHot, nextAction, needsFollowUp, buildQueue, tomorrowMorning, visitLabel } from "../lib/leadNext";
+import { journeyStep, isOpenLead, isHot, nextAction, needsFollowUp, buildQueue, tomorrowMorning, visitLabel } from "../lib/leadNext";
 import LeadFormModal from "../components/leads/LeadFormModal";
 import LeadDetailModal from "../components/leads/LeadDetailModal";
 import LeadListsSheet from "../components/leads/LeadListsSheet";
@@ -18,17 +18,18 @@ import { useWindowEvent } from "../hooks/useWindowEvent";
 import { useMyCalls } from "../hooks/useMyCalls";
 import { NOTES_EVENT, DAILY_CALL_TARGET } from "../lib/calls";
 import { BrandedLoader } from "../components/ui/BrandedLoader";
+import JourneyBar from "../components/leads/JourneyBar";
 
 const EASE = [0.22, 1, 0.36, 1];
 
 // Small label shown on each lead row. Only one is shown; the most important wins.
 const TAG_TONE = {
-  hot: "bg-[#FCEBF0] text-[#8E1640]",
-  dup: "bg-rose-100 text-rose-700",
-  admin: "bg-ink text-cream",
-  shared: "bg-[#F1EADB] text-[#6B4E12]",
-  stale: "bg-[#FBEFD3] text-[#6B4E12]",
-  source: "bg-[#E6EEF8] text-[#234A7C]",
+  hot: "bg-crimson/10 text-[#8E1640]",
+  dup: "bg-crimson/10 text-crimson-deep",
+  admin: "bg-crimson text-white",
+  shared: "bg-crimson/[0.07] text-crimson-deep",
+  stale: "bg-crimson/10 text-crimson-deep",
+  source: "bg-crimson/[0.06] text-crimson-deep",
 };
 
 function leadTag(l, hot) {
@@ -42,17 +43,6 @@ function leadTag(l, hot) {
 
 function initialsOf(name) {
   return (name || "?").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-}
-
-function JourneyBar({ status }) {
-  const step = journeyStep(status);
-  return (
-    <div className="grid grid-cols-5 gap-1" role="img" aria-label={step ? `Stage ${step} of 5, ${JOURNEY[step - 1]}` : "Lost"}>
-      {JOURNEY.map((s, i) => (
-        <span key={s} className={`h-1 rounded-full ${i < step ? "bg-crimson" : "bg-[#E7DCC8]"}`} />
-      ))}
-    </div>
-  );
 }
 
 function snoozeKey(userId) {
@@ -90,6 +80,12 @@ export default function Leads() {
   const slideDir = useRef(0); // -1 = came from the right (swiped left), 1 = from the left
   const justDragged = useRef(false);
   const heroControls = useAnimationControls();
+  const reduceMotion = useReducedMotion();
+  const dragX = useMotionValue(0);
+  const heroRotate = useTransform(dragX, [-320, 0, 320], [-12, 0, 12]);
+  const seenIds = useRef(null); // lead ids already on screen, to spot ones that arrive later
+  const lastLoad = useRef(Date.now());
+  const [fresh, setFresh] = useState(() => new Set());
 
   const [formTarget, setFormTarget] = useState(null);
   const [detailLeadId, setDetailLeadId] = useState(null);
@@ -97,6 +93,7 @@ export default function Leads() {
   const [callTarget, setCallTarget] = useState(null);
 
   async function load() {
+    lastLoad.current = Date.now();
     let q = sb.from("leads").select("*").is("deleted_at", null).order("created_at", { ascending: false });
     if (!isAdmin) q = q.or(`created_by.eq.${user.id},assigned_to.eq.${user.id}`);
     const { data } = await q;
@@ -181,6 +178,34 @@ export default function Leads() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [refreshKey]);
 
+  // A lead that shows up after the list is already on screen gets a short glow and a NEW tag.
+  useEffect(() => {
+    if (leads === null) return undefined;
+    if (seenIds.current === null) {
+      seenIds.current = new Set(leads.map((l) => l.id));
+      return undefined;
+    }
+    const added = leads.filter((l) => !seenIds.current.has(l.id)).map((l) => l.id);
+    leads.forEach((l) => seenIds.current.add(l.id));
+    if (!added.length) return undefined;
+    setFresh((prev) => new Set([...prev, ...added]));
+    const t = setTimeout(() => setFresh((prev) => {
+      const n = new Set(prev);
+      added.forEach((id) => n.delete(id));
+      return n;
+    }), 9000);
+    return () => clearTimeout(t);
+  }, [leads]);
+
+  // Coming back to the app after a while picks up leads that arrived in the meantime.
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === "visible" && Date.now() - lastLoad.current > 60000) setRefreshKey((k) => k + 1);
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, []);
+
   useEffect(() => {
     if (isAdmin && showDeleted) loadDeleted();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -248,7 +273,12 @@ export default function Leads() {
   const heroId = hero ? hero.lead.id : null;
   useEffect(() => {
     if (!heroId) return;
-    heroControls.start({ opacity: [0, 1], x: [slideDir.current * 48, 0], transition: { duration: 0.28, ease: EASE } });
+    const d = slideDir.current;
+    heroControls.start(
+      d === 0
+        ? { opacity: [0, 1], y: [22, 0], scale: [0.94, 1], x: [0, 0], transition: { duration: 0.42, ease: EASE } } // the next card rises from the stack
+        : { opacity: [0, 1], x: [d * 48, 0], y: 0, scale: 1, transition: { duration: 0.28, ease: EASE } }
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [heroId]);
 
@@ -270,15 +300,17 @@ export default function Leads() {
   useWindowEvent(NOTES_EVENT, refresh);
   const myCalls = useMyCalls();
 
-  function snoozeLead(lead) {
+  async function snoozeLead(lead) {
     const next = { ...readSnooze(user.id), [lead.id]: tomorrowMorning() };
     try {
       localStorage.setItem(snoozeKey(user.id), JSON.stringify(next));
     } catch {
       /* private mode: still hides it for this visit */
     }
+    // The card flies off to the left, then the next one rises from the stack behind it.
+    if (!reduceMotion) await heroControls.start({ x: -380, opacity: 0, transition: { duration: 0.3, ease: [0.4, 0, 1, 1] } });
+    slideDir.current = reduceMotion ? 1 : 0;
     setSnoozed(next);
-    slideDir.current = 1; // the next lead slides in from the right
     showToast(`We'll bring ${lead.name} back tomorrow morning.`);
   }
 
@@ -290,7 +322,7 @@ export default function Leads() {
     { id: "All", label: "All", n: scored.length },
     ...(lists.length
       ? lists.map((l) => ({ id: `list:${l.id}`, label: l.name, color: l.color, n: scored.filter((x) => (listMap.get(x.id) || []).includes(l.id)).length }))
-      : [{ id: "list:none", label: DEFAULT_LIST_NAME, color: "#D9A431", n: 0 }]),
+      : [{ id: "list:none", label: DEFAULT_LIST_NAME, color: "#E36E92", n: 0 }]),
     { id: "Hot", label: "Hot", n: hotCount },
     { id: "FollowUp", label: "Follow up", n: followCount },
     ...(sharedCount > 0 || filter === "Shared" ? [{ id: "Shared", label: "Shared", n: sharedCount }] : []),
@@ -314,7 +346,7 @@ export default function Leads() {
             <button
               onClick={() => setShowDeleted((s) => !s)}
               className={`shrink-0 mt-1 flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors ${
-                showDeleted ? "bg-red-50 text-red-600 border border-red-200" : "border border-ink/10 text-ink/50"
+                showDeleted ? "bg-crimson/[0.06] text-crimson border border-crimson/20" : "border border-ink/10 text-ink/50"
               }`}
             >
               <Trash2 className="h-3.5 w-3.5" />
@@ -356,14 +388,14 @@ export default function Leads() {
                 )}
               </div>
               {deletedLeads.map((l) => (
-                <div key={l.id} className="rounded-[22px] border border-red-100 bg-red-50/40 p-4">
+                <div key={l.id} className="rounded-[22px] border border-crimson/20 bg-crimson/[0.06] p-4">
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
                       <div className="text-sm font-semibold text-ink truncate">{l.name} <span className="text-[11px] font-medium text-ink/35">PC{l.lead_number}</span></div>
                       <div className="text-[11.5px] text-ink/45 mt-0.5">
                         {l.phone}{l.preferred_location ? ` · ${l.preferred_location}` : ""}
                       </div>
-                      <div className="text-[11px] text-red-500 mt-1.5">
+                      <div className="text-[11px] text-crimson mt-1.5">
                         Deleted by {l.deleted_by_name || "—"} · {timeAgo(l.deleted_at)}
                       </div>
                     </div>
@@ -384,8 +416,12 @@ export default function Leads() {
           {leads !== null && !term && (
             <section className="mt-5 px-5">
               {hero ? (
+                <div className="relative" style={{ marginBottom: Math.min(queue.length - 1, 2) * 12 }}>
+                  {queue.length > 2 && <span aria-hidden className="absolute inset-x-8 top-0 h-full rounded-[28px] bg-gradient-to-br from-crimson/45 to-crimson-deep/45" style={{ transform: "translateY(26px)" }} />}
+                  {queue.length > 1 && <span aria-hidden className="absolute inset-x-4 top-0 h-full rounded-[28px] bg-gradient-to-br from-crimson/70 to-crimson-deep/70 shadow-[0_16px_28px_-18px_rgba(142,22,64,0.6)]" style={{ transform: "translateY(13px)" }} />}
                 <motion.div
                   animate={heroControls}
+                  style={{ x: dragX, rotate: heroRotate }}
                   drag={queue.length > 1 ? "x" : false}
                   dragConstraints={{ left: 0, right: 0 }}
                   dragElastic={0.35}
@@ -396,8 +432,8 @@ export default function Leads() {
                 >
                   <span aria-hidden className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-[radial-gradient(circle,rgba(217,184,118,0.38),rgba(217,184,118,0)_70%)]" />
                   <div className="relative flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#F2D9A6]">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#F2D9A6]" />
+                    <div className="flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#FAD9E1]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#FAD9E1]" />
                       {hero.lead.status === "visit_done" ? "Follow up · visit done" : hero.action.kind === "call" ? "Call next" : "Do next"}
                     </div>
                     {queue.length > 1 && (queue.length <= 6 ? (
@@ -420,7 +456,7 @@ export default function Leads() {
                   <button onClick={() => setDetailLeadId(hero.lead.id)} className="relative mt-3 block w-full text-left">
                     <span className="flex items-baseline gap-2">
                       <span className="truncate font-display text-[27px] font-medium leading-[1.1]">{hero.lead.name}</span>
-                      <span className="shrink-0 text-xs font-semibold text-[#F2D9A6]">PC{hero.lead.lead_number}</span>
+                      <span className="shrink-0 text-xs font-semibold text-[#FAD9E1]">PC{hero.lead.lead_number}</span>
                     </span>
                     <span className="mt-1 block truncate text-[13px] text-[#F6DCE4]">
                       {[hero.lead.budget && `₹${String(hero.lead.budget).replace(/^₹/, "")}`, hero.lead.preferred_location, `Score ${hero.lead._score}`].filter(Boolean).join(" · ")}
@@ -436,7 +472,7 @@ export default function Leads() {
                         href={`tel:${hero.lead.phone}`}
                         data-lead-id={hero.lead.id}
                         data-lead-name={hero.lead.name || ""}
-                        className="flex h-[46px] flex-1 items-center justify-center gap-2 rounded-full bg-cream text-sm font-semibold text-crimson-deep active:scale-[0.98] transition-transform"
+                        className="call-pulse flex h-[46px] flex-1 items-center justify-center gap-2 rounded-full bg-cream text-sm font-semibold text-crimson-deep active:scale-[0.98] transition-transform"
                       >
                         <Phone className="h-4 w-4" /> {hero.action.label}
                       </a>
@@ -465,9 +501,10 @@ export default function Leads() {
                     </button>
                   </div>
                 </motion.div>
+                </div>
               ) : scored.length > 0 && openCount > 0 ? (
                 <div className="flex items-center gap-3.5 rounded-[28px] border border-ink/[0.06] bg-white p-5 shadow-soft">
-                  <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600"><CheckCheck className="h-5 w-5" /></span>
+                  <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-crimson/[0.06] text-crimson"><CheckCheck className="h-5 w-5" /></span>
                   <div>
                     <p className="font-display text-[18px] font-medium text-ink">You're all caught up</p>
                     <p className="mt-0.5 text-[12.5px] text-ink/55">Nothing urgent right now. Snoozed leads return tomorrow morning.</p>
@@ -484,7 +521,7 @@ export default function Leads() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search name, phone, locality…"
-                className="w-full rounded-2xl border border-[#EADFCB] bg-[#FEFCFA] py-3.5 pl-11 pr-4 text-sm font-medium text-ink outline-none transition-all placeholder:text-ink/40 focus:border-stone-400 focus:ring-4 focus:ring-stone-500/10"
+                className="w-full rounded-2xl border border-crimson/15 bg-white/70 py-3.5 pl-11 pr-4 text-sm font-medium text-ink outline-none transition-all placeholder:text-ink/40 focus:border-stone-400 focus:ring-4 focus:ring-stone-500/10"
               />
             </div>
           </section>
@@ -497,7 +534,7 @@ export default function Leads() {
                   value={ownerValid ? owner : "all"}
                   onChange={(e) => { setOwner(e.target.value); setHeroIdx(0); }}
                   className={`w-full appearance-none rounded-2xl border py-3 pl-4 pr-10 text-sm font-semibold outline-none transition-all focus:ring-4 focus:ring-stone-500/10 ${
-                    owner !== "all" && ownerValid ? "border-ink bg-ink text-cream" : "border-[#EADFCB] bg-[#FEFCFA] text-ink"
+                    owner !== "all" && ownerValid ? "border-ink bg-crimson text-white" : "border-crimson/15 bg-white/70 text-ink"
                   }`}
                 >
                   <option value="all">Added by: Everyone ({allScored.length})</option>
@@ -518,24 +555,30 @@ export default function Leads() {
                   <button
                     key={f.id}
                     onClick={() => setFilter(f.id)}
-                    className={`shrink-0 rounded-full px-4 py-2.5 text-xs font-semibold transition-all active:scale-95 ${
-                      active ? "bg-ink text-cream" : "border border-[#E0D3BE] bg-[#FEFCFA] text-ink/75"
+                    className={`relative shrink-0 rounded-full px-4 py-2.5 text-xs font-semibold transition-colors active:scale-95 ${
+                      active ? "text-white" : "border border-crimson/15 bg-white/70 text-ink/75"
                     }`}
                   >
-                    {f.color && <Star className="mr-1 inline h-3.5 w-3.5 -translate-y-px" style={{ color: f.color, fill: f.color }} />}
-                    {f.label} <span className="ml-0.5 opacity-60">{f.n}</span>
+                    {active && <motion.span layoutId="lead-filter-pill" aria-hidden className="absolute inset-0 rounded-full bg-crimson shadow-[0_8px_16px_-8px_rgba(142,22,64,0.6)]" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+                    <span className="relative">
+                      {f.color && <Star className="mr-1 inline h-3.5 w-3.5 -translate-y-px" style={{ color: f.color, fill: f.color }} />}
+                      {f.label} <span className="ml-0.5 opacity-60">{f.n}</span>
+                    </span>
                   </button>
                 );
               })}
               <button
                 onClick={() => setShowStages((s) => !s)}
                 aria-expanded={showStages}
-                className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3.5 py-2.5 text-xs font-semibold transition-all active:scale-95 ${
-                  stageFilterActive ? "bg-ink text-cream" : "border border-[#E0D3BE] bg-[#FEFCFA] text-ink/75"
+                className={`relative inline-flex shrink-0 items-center gap-1 rounded-full px-3.5 py-2.5 text-xs font-semibold transition-colors active:scale-95 ${
+                  stageFilterActive ? "text-white" : "border border-crimson/15 bg-white/70 text-ink/75"
                 }`}
               >
-                {stageFilterActive ? STATUS_TEXT[filter] : "Stage"}
-                <ChevronDown className={`h-3.5 w-3.5 transition-transform ${showStages ? "rotate-180" : ""}`} />
+                {stageFilterActive && <motion.span layoutId="lead-filter-pill" aria-hidden className="absolute inset-0 rounded-full bg-crimson shadow-[0_8px_16px_-8px_rgba(142,22,64,0.6)]" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+                <span className="relative inline-flex items-center gap-1">
+                  {stageFilterActive ? STATUS_TEXT[filter] : "Stage"}
+                  <ChevronDown className={`h-3.5 w-3.5 transition-transform ${showStages ? "rotate-180" : ""}`} />
+                </span>
               </button>
             </div>
             {showStages && (
@@ -544,11 +587,12 @@ export default function Leads() {
                   <button
                     key={s}
                     onClick={() => setFilter(s)}
-                    className={`shrink-0 rounded-full px-3.5 py-2 text-[11.5px] font-semibold transition-all active:scale-95 ${
-                      filter === s ? "bg-crimson text-white" : "border border-[#E0D3BE] bg-white text-ink/60"
+                    className={`relative shrink-0 rounded-full px-3.5 py-2 text-[11.5px] font-semibold transition-colors active:scale-95 ${
+                      filter === s ? "text-white" : "border border-crimson/15 bg-white text-ink/60"
                     }`}
                   >
-                    {STATUS_TEXT[s]} <span className="ml-0.5 opacity-60">{counts[s] || 0}</span>
+                    {filter === s && <motion.span layoutId="lead-stage-pill" aria-hidden className="absolute inset-0 rounded-full bg-crimson" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+                    <span className="relative">{STATUS_TEXT[s]} <span className="ml-0.5 opacity-60">{counts[s] || 0}</span></span>
                   </button>
                 ))}
               </div>
@@ -566,6 +610,7 @@ export default function Leads() {
               </div>
             ) : (
               <div className="space-y-2.5">
+                <AnimatePresence>
                 {visible.map((l, i) => (
                   <LeadCard
                     key={l.id}
@@ -580,19 +625,21 @@ export default function Leads() {
                     visit={visits[l.id]}
                     onOpen={() => setDetailLeadId(l.id)}
                     onVisit={() => openVisit(l)}
+                    fresh={fresh.has(l.id)}
                   />
                 ))}
+                </AnimatePresence>
               </div>
             )}
           </section>
         </>
       )}
 
-      <div className="fixed inset-x-0 bottom-[calc(68px+env(safe-area-inset-bottom))] z-30 bg-gradient-to-t from-sand from-55% to-transparent px-5 pb-4 pt-8 pointer-events-none md:bottom-0">
+      <div className="fixed inset-x-0 bottom-[calc(86px+env(safe-area-inset-bottom))] z-30 bg-gradient-to-t from-[#FCF3F6]/90 from-40% to-transparent px-5 pb-4 pt-8 pointer-events-none md:bottom-0">
         <div className="mx-auto flex max-w-md justify-center">
           <button
             onClick={() => setFormTarget("new")}
-            className="pointer-events-auto flex h-[52px] items-center justify-center gap-2.5 rounded-full bg-ink px-8 text-sm font-semibold text-cream shadow-[0_14px_28px_-12px_rgba(34,26,23,0.55)] transition-transform active:scale-[0.97]"
+            className="pointer-events-auto flex h-[52px] items-center justify-center gap-2.5 rounded-full bg-crimson px-8 text-sm font-semibold text-white shadow-[0_14px_28px_-12px_rgba(142,22,64,0.6)] transition-transform active:scale-[0.97]"
           >
             <Plus className="h-[17px] w-[17px]" />
             Add lead
@@ -631,7 +678,14 @@ export default function Leads() {
   );
 }
 
-function LeadCard({ lead: l, index, userId, isAdmin, lists, inLists, onStar, action, visit, onOpen, onVisit }) {
+function LeadCard({ lead: l, index, userId, isAdmin, lists, inLists, onStar, action, visit, onOpen, onVisit, fresh }) {
+  // When the stage changes while the card is on screen, a pink light sweeps across it once.
+  const prevStatus = useRef(l.status);
+  const [sweep, setSweep] = useState(0);
+  useEffect(() => {
+    if (prevStatus.current !== l.status) setSweep((k) => k + 1);
+    prevStatus.current = l.status;
+  }, [l.status]);
   const hot = isHot(l, l._score);
   const tag = leadTag(l, hot);
   const inListColor = (lists.find((x) => inLists.includes(x.id)) || {}).color;
@@ -657,24 +711,51 @@ function LeadCard({ lead: l, index, userId, isAdmin, lists, inLists, onStar, act
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: (index % 10) * 0.03, ease: EASE }}
+      layout={index < 30 ? "position" : false}
+      initial={fresh ? { opacity: 0, y: -22, scale: 0.95 } : { opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.15 } }}
+      transition={fresh ? { type: "spring", stiffness: 300, damping: 24 } : { duration: 0.3, delay: (index % 10) * 0.03, ease: EASE, layout: { type: "spring", stiffness: 380, damping: 36 } }}
       onClick={onOpen}
-      className="cursor-pointer rounded-[22px] border border-[#EADFCB] bg-[#FEFCFA] px-4 py-3.5 transition-all hover:-translate-y-0.5 hover:shadow-soft active:scale-[0.985]"
+      className="relative cursor-pointer overflow-hidden rounded-[22px] border border-crimson/15 bg-white/70 px-4 py-3.5 transition-shadow hover:shadow-soft"
     >
+      {fresh && (
+        <motion.span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 rounded-[22px] ring-2 ring-inset ring-[#DD5F88]"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: [0, 1, 0, 0.8, 0] }}
+          transition={{ duration: 2.4, delay: 0.25 }}
+        />
+      )}
+      {sweep > 0 && (
+        <motion.span
+          key={sweep}
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-[#DD5F88]/30 to-transparent"
+          initial={{ x: "-110%" }}
+          animate={{ x: "110%" }}
+          transition={{ duration: 0.9, ease: "easeInOut" }}
+        />
+      )}
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="flex min-w-0 items-baseline gap-1.5">
             <span className="truncate text-[15.5px] font-semibold text-ink">{l.name}</span>
-            <span className="shrink-0 text-[11px] font-semibold text-[#8A6620]">PC{l.lead_number}</span>
+            <span className="shrink-0 text-[11px] font-semibold text-crimson-deep">PC{l.lead_number}</span>
+            {fresh && (
+              <span className="relative shrink-0 self-center overflow-hidden rounded-full bg-crimson px-1.5 py-[2px] text-[9px] font-bold leading-none tracking-[0.1em] text-white">
+                NEW
+                <motion.i aria-hidden className="absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/70 to-transparent" initial={{ x: "-120%" }} animate={{ x: "260%" }} transition={{ duration: 0.9, delay: 0.6, repeat: 2, repeatDelay: 1.2 }} />
+              </span>
+            )}
           </div>
           <div className="mt-0.5 truncate text-xs text-ink/55">{sub || l.phone}</div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <span className={`rounded-[10px] px-2.5 py-[3px] text-[10.5px] font-semibold uppercase tracking-[0.06em] ${tag.tone}`}>{tag.text}</span>
           <span
-            className={`inline-flex h-[38px] w-[38px] items-center justify-center rounded-full text-[13px] font-semibold ${hot ? "bg-[#FCEBF0] text-crimson" : "bg-[#F1EADB] text-ink"}`}
+            className={`inline-flex h-[38px] w-[38px] items-center justify-center rounded-full text-[13px] font-semibold ${hot ? "bg-crimson/10 text-crimson" : "bg-crimson/[0.07] text-ink"}`}
             aria-label={`Lead score ${l._score}`}
           >
             {l._score}
@@ -690,7 +771,7 @@ function LeadCard({ lead: l, index, userId, isAdmin, lists, inLists, onStar, act
           onClick={onStar}
           aria-label={inLists.length ? `Lists for ${l.name}` : `Add ${l.name} to a list`}
           aria-pressed={inLists.length > 0}
-          className="inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-full bg-[#FBF3DD] px-[7px] active:scale-90 transition-transform"
+          className="inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-full bg-crimson/10 px-[7px] active:scale-90 transition-transform"
         >
           {lists.length > 1 && inLists.length > 1 && (
             <span className="flex gap-0.5">
@@ -701,7 +782,7 @@ function LeadCard({ lead: l, index, userId, isAdmin, lists, inLists, onStar, act
           )}
           <Star
             className="h-3.5 w-3.5"
-            style={inListColor ? { color: inListColor, fill: inListColor } : { color: "#B89B54" }}
+            style={inListColor ? { color: inListColor, fill: inListColor } : { color: "#C43868" }}
           />
         </button>
         <a
@@ -709,7 +790,7 @@ function LeadCard({ lead: l, index, userId, isAdmin, lists, inLists, onStar, act
           data-lead-id={l.id}
           data-lead-name={l.name || ""}
           aria-label={`Call ${l.name}`}
-          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600"
+          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-crimson/[0.06] text-crimson"
         >
           <Phone className="h-3.5 w-3.5" />
         </a>
@@ -718,7 +799,7 @@ function LeadCard({ lead: l, index, userId, isAdmin, lists, inLists, onStar, act
           target="_blank"
           rel="noreferrer"
           aria-label={`WhatsApp ${l.name}`}
-          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-jali-50 text-jali"
+          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-crimson/[0.06] text-crimson"
         >
           <MessageCircle className="h-3.5 w-3.5" />
         </a>

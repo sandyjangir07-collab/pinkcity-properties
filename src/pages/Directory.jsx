@@ -116,7 +116,7 @@ export default function Directory() {
       <h1 className="font-display text-[32px] leading-[1.05] text-ink mb-2">Team Directory</h1>
       <p className="text-[13.5px] text-ink/50 mb-8">Employees, hierarchy, documents and commission — all in one place.</p>
 
-      {errorMsg && <div className="mb-6 rounded-2xl bg-red-50 text-red-600 text-sm px-5 py-4">{errorMsg}</div>}
+      {errorMsg && <div className="mb-6 rounded-2xl bg-crimson/[0.06] text-crimson text-sm px-5 py-4">{errorMsg}</div>}
 
       {!isAdmin && <MyTeamStats />}
 
@@ -240,7 +240,7 @@ function PersonRow({ employee, verified, junior, subCount = 0 }) {
           {subCount > 0 && <span className="text-ink/35"> · {subCount} subordinate{subCount === 1 ? "" : "s"}</span>}
         </span>
       </span>
-      <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10.5px] font-semibold ${verified ? "bg-emerald-50 text-emerald-700" : "bg-ink/[0.05] text-ink/45"}`}>
+      <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10.5px] font-semibold ${verified ? "bg-crimson/[0.06] text-crimson" : "bg-ink/[0.05] text-ink/45"}`}>
         {verified ? "Verified" : "Unverified"}
       </span>
       <ChevronRight className="w-4 h-4 shrink-0 text-ink/30" />
@@ -290,7 +290,7 @@ function AddEmployeeModal({ open, onClose, onCreated }) {
           <Field label="Mobile"><input className="field-input" value={form.mobile} onChange={(e) => set("mobile", e.target.value)} /></Field>
           <Field label="Designation"><input className="field-input" value={form.designation} onChange={(e) => set("designation", e.target.value)} /></Field>
         </div>
-        {err && <p className="text-sm text-red-600">{err}</p>}
+        {err && <p className="text-sm text-crimson">{err}</p>}
         <Button disabled={busy} type="submit" className="w-full">{busy ? "Adding…" : "Add Team Member"}</Button>
       </form>
     </Sheet>

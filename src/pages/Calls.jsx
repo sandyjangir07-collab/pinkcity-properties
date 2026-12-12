@@ -89,7 +89,7 @@ function MyView({ rows, today, me, open, setOpen, error }) {
   return (
     <div className="mx-auto max-w-2xl px-5 py-8">
       <Header eyebrow="Your calls" title="Calls made" sub="Every tap on Call counts. Say how the call went afterwards so it shows as a real conversation." />
-      {error && <div className="mt-4 text-sm text-red-600">{error}</div>}
+      {error && <div className="mt-4 text-sm text-crimson">{error}</div>}
 
       <div className="mt-6 rounded-[26px] bg-crimson p-6 text-white">
         <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/70">Today</div>
@@ -126,7 +126,7 @@ function MyView({ rows, today, me, open, setOpen, error }) {
             <button key={d} onClick={() => setOpen({ userId: me, name: "Your calls", date: d })} className="flex w-full items-center gap-3 rounded-2xl bg-white px-4 py-3 text-left">
               <span className="w-24 shrink-0 text-[13px] font-medium text-ink/70">{dayLabel(d, today)}</span>
               <span className="h-2 flex-1 overflow-hidden rounded-full bg-ink/[0.06]"><span className="block h-full rounded-full bg-crimson" style={{ width: `${(n / max) * 100}%` }} /></span>
-              <span className={`w-12 text-right font-display text-lg font-semibold ${n >= DAILY_CALL_TARGET ? "text-emerald-600" : "text-ink"}`}>{n}{n >= DAILY_CALL_TARGET ? " ✓" : ""}</span>
+              <span className={`w-12 text-right font-display text-lg font-semibold ${n >= DAILY_CALL_TARGET ? "text-crimson" : "text-ink"}`}>{n}{n >= DAILY_CALL_TARGET ? " ✓" : ""}</span>
             </button>
           );
         })}
@@ -154,7 +154,7 @@ function AdminView({ rows, people, range, setRange, today, me, open, setOpen, er
   return (
     <div className="mx-auto max-w-2xl px-5 py-8">
       <Header eyebrow="Admin" title="Team calls" sub="How many calls each person made. A call is counted when they tap Call on a lead." />
-      {error && <div className="mt-4 text-sm text-red-600">{error}</div>}
+      {error && <div className="mt-4 text-sm text-crimson">{error}</div>}
 
       <div className="mt-5 flex gap-2 overflow-x-auto no-scrollbar">
         {RANGES.map((r) => (
@@ -185,7 +185,7 @@ function AdminView({ rows, people, range, setRange, today, me, open, setOpen, er
               </div>
               <div className={`font-display text-[28px] font-semibold leading-none ${u.s.calls === 0 ? "text-ink/25" : "text-ink"}`}>{u.s.calls}</div>
             </div>
-            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-ink/[0.06]"><div className={`h-full rounded-full ${range === "today" || range === "yesterday" ? (u.s.calls >= DAILY_CALL_TARGET ? "bg-emerald-500" : "bg-crimson") : "bg-crimson"}`} style={{ width: `${range === "today" || range === "yesterday" ? Math.min(100, (u.s.calls / DAILY_CALL_TARGET) * 100) : (u.s.calls / max) * 100}%` }} /></div>
+            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-ink/[0.06]"><div className={`h-full rounded-full ${range === "today" || range === "yesterday" ? (u.s.calls >= DAILY_CALL_TARGET ? "bg-crimson" : "bg-crimson") : "bg-crimson"}`} style={{ width: `${range === "today" || range === "yesterday" ? Math.min(100, (u.s.calls / DAILY_CALL_TARGET) * 100) : (u.s.calls / max) * 100}%` }} /></div>
           </button>
         ))}
       </div>

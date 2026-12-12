@@ -73,7 +73,7 @@ function PlotPayments({ plot, onChanged, startOpen, locked }) {
           {plot.saleAmount != null && <div className="text-[11px] text-ink/40">Sale amount {formatINR(plot.saleAmount)}</div>}
         </div>
         <div className="shrink-0 text-right">
-          <div className="text-[15px] font-bold text-violet-700">{formatINR(plot.received || 0)}</div>
+          <div className="text-[15px] font-bold text-crimson-deep">{formatINR(plot.received || 0)}</div>
           <div className="text-[10px] font-bold uppercase tracking-[0.1em] text-ink/35">
             {payments.length} payment{payments.length === 1 ? "" : "s"}
           </div>
@@ -81,7 +81,7 @@ function PlotPayments({ plot, onChanged, startOpen, locked }) {
       </div>
 
       {payments.length > 0 && (
-        <div className="mt-3 divide-y divide-ink/[0.06] rounded-xl bg-violet-50/60 px-3">
+        <div className="mt-3 divide-y divide-ink/[0.06] rounded-xl bg-crimson/[0.06] px-3">
           {payments.map((p) => (
             <div key={p.id} className="flex items-center justify-between gap-3 py-2">
               <div className="min-w-0 text-[12px] text-ink/60">
@@ -94,7 +94,7 @@ function PlotPayments({ plot, onChanged, startOpen, locked }) {
                   onClick={() => remove(p.id)}
                   aria-label="Delete payment"
                   className={`flex h-7 items-center justify-center rounded-full text-[10.5px] font-semibold transition ${
-                    confirmId === p.id ? "bg-red-500 px-2.5 text-white" : "w-7 text-ink/35 hover:text-red-500"
+                    confirmId === p.id ? "bg-crimson px-2.5 text-white" : "w-7 text-ink/35 hover:text-crimson"
                   }`}
                 >
                   {confirmId === p.id ? "Delete?" : <Trash2 className="h-3.5 w-3.5" />}
@@ -106,11 +106,11 @@ function PlotPayments({ plot, onChanged, startOpen, locked }) {
       )}
 
       {locked ? null : !open ? (
-        <button onClick={() => setOpen(true)} className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-dashed border-violet-300 px-3.5 py-1.5 text-[12px] font-semibold text-violet-700">
+        <button onClick={() => setOpen(true)} className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-dashed border-crimson/20 px-3.5 py-1.5 text-[12px] font-semibold text-crimson-deep">
           <Plus className="h-3.5 w-3.5" /> Add payment
         </button>
       ) : (
-        <div className="mt-3 space-y-2.5 rounded-xl border border-violet-100 bg-white p-3">
+        <div className="mt-3 space-y-2.5 rounded-xl border border-crimson/20 bg-white p-3">
           <div className="grid grid-cols-2 gap-2.5">
             <input className="field-input" type="number" inputMode="decimal" placeholder="Amount (₹)" value={amount} onChange={(e) => setAmount(e.target.value)} />
             <input className="field-input" type="date" value={date} max={todayLocal()} onChange={(e) => setDate(e.target.value)} />
@@ -118,7 +118,7 @@ function PlotPayments({ plot, onChanged, startOpen, locked }) {
           <input className="field-input" placeholder="Note (optional) — mode, reference…" value={note} onChange={(e) => setNote(e.target.value)} />
           <div className="flex flex-wrap gap-1.5">
             {MODES.map((m) => (
-              <button key={m} type="button" onClick={() => setNote(m)} className={`rounded-full border px-2.5 py-1 text-[11px] font-medium ${note === m ? "border-violet-300 bg-violet-100 text-violet-700" : "border-ink/10 text-ink/50"}`}>
+              <button key={m} type="button" onClick={() => setNote(m)} className={`rounded-full border px-2.5 py-1 text-[11px] font-medium ${note === m ? "border-crimson/20 bg-crimson/10 text-crimson-deep" : "border-ink/10 text-ink/50"}`}>
                 {m}
               </button>
             ))}
@@ -126,7 +126,7 @@ function PlotPayments({ plot, onChanged, startOpen, locked }) {
           <button
             onClick={add}
             disabled={busy || !(Number(amount) > 0)}
-            className="w-full rounded-full bg-gradient-to-br from-violet-500 to-violet-700 py-2.5 text-[13px] font-semibold text-white disabled:opacity-40"
+            className="w-full rounded-full bg-gradient-to-br from-crimson to-crimson py-2.5 text-[13px] font-semibold text-white disabled:opacity-40"
           >
             {busy ? "Saving…" : "Save payment"}
           </button>
@@ -163,15 +163,15 @@ function CloseSale({ sale, onChanged }) {
 
   if (sale.closed) {
     return (
-      <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5">
-        <div className="flex items-center gap-2 text-[13px] font-semibold text-emerald-800">
+      <div className="mt-4 rounded-2xl border border-crimson/20 bg-crimson/[0.06] p-3.5">
+        <div className="flex items-center gap-2 text-[13px] font-semibold text-crimson">
           <CheckCircle2 className="h-4 w-4" /> Sale closed — payment complete
         </div>
-        <div className="mt-0.5 text-[11.5px] text-emerald-700/80">
+        <div className="mt-0.5 text-[11.5px] text-crimson">
           {sale.closedAt ? formatDate(sale.closedAt) : ""}
           {sale.closedBy ? ` · by ${sale.closedBy}` : ""}
         </div>
-        <button disabled={busy} onClick={() => setClosed(false)} className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-white px-3.5 py-1.5 text-[12px] font-semibold text-emerald-800 disabled:opacity-50">
+        <button disabled={busy} onClick={() => setClosed(false)} className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-crimson/20 bg-white px-3.5 py-1.5 text-[12px] font-semibold text-crimson disabled:opacity-50">
           <RotateCcw className="h-3.5 w-3.5" /> {busy ? "Reopening…" : "Reopen sale"}
         </button>
       </div>
@@ -181,24 +181,24 @@ function CloseSale({ sale, onChanged }) {
   const short = sale.sale_amount != null && sale.received < sale.sale_amount;
   if (!confirming) {
     return (
-      <button onClick={() => setConfirming(true)} className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-700 py-3 text-[13.5px] font-semibold text-white active:scale-[0.99]">
+      <button onClick={() => setConfirming(true)} className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-br from-crimson to-crimson py-3 text-[13.5px] font-semibold text-white active:scale-[0.99]">
         <CheckCircle2 className="h-4 w-4" /> Close sale — full amount received
       </button>
     );
   }
   return (
-    <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5">
-      <div className="text-[13px] font-semibold text-emerald-900">Close this sale?</div>
-      <p className="mt-1 text-[12px] text-emerald-900/70">
+    <div className="mt-4 rounded-2xl border border-crimson/20 bg-crimson/[0.06] p-3.5">
+      <div className="text-[13px] font-semibold text-crimson">Close this sale?</div>
+      <p className="mt-1 text-[12px] text-crimson">
         This marks the payment as complete. You don't need the recorded payments to add up to the full amount. You can reopen it any time.
       </p>
       {short && (
-        <div className="mt-2 rounded-lg bg-amber-100 px-3 py-2 text-[11.5px] text-amber-900">
+        <div className="mt-2 rounded-lg bg-crimson/10 px-3 py-2 text-[11.5px] text-crimson-deep">
           Recorded so far: <b>{formatINR(sale.received || 0)}</b> of the <b>{formatINR(sale.sale_amount)}</b> sale amount. It will still be closed.
         </div>
       )}
       <div className="mt-3 flex gap-2">
-        <button disabled={busy} onClick={() => setClosed(true)} className="flex-1 rounded-full bg-emerald-600 py-2.5 text-[13px] font-semibold text-white disabled:opacity-50">
+        <button disabled={busy} onClick={() => setClosed(true)} className="flex-1 rounded-full bg-crimson py-2.5 text-[13px] font-semibold text-white disabled:opacity-50">
           {busy ? "Closing…" : "Yes, close sale"}
         </button>
         <button disabled={busy} onClick={() => setConfirming(false)} className="rounded-full border border-ink/10 bg-white px-4 py-2.5 text-[13px] font-medium text-ink/60">
@@ -217,7 +217,7 @@ export default function PaymentsModal({ open, sale, onClose, onChanged }) {
       {sale && (
         <>
           <SheetHeader title="Payments received" sub={`${sale.buyer_name || "—"} · ${sale.associate_name || "—"}`} />
-          <div className="mb-3.5 flex items-center justify-between rounded-2xl bg-gradient-to-br from-violet-500 to-violet-700 px-4 py-3 text-white">
+          <div className="mb-3.5 flex items-center justify-between rounded-2xl bg-gradient-to-br from-crimson to-crimson px-4 py-3 text-white">
             <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/70">Total received</span>
             <span className="font-display text-[22px] font-semibold leading-none">{formatINR(sale.received || 0)}</span>
           </div>

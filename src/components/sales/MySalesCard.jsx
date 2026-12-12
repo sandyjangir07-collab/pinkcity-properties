@@ -74,70 +74,76 @@ export default function MySalesCard() {
   const monthAmount = sales.filter((s) => sameMonth(s.reviewed_at)).reduce((sum, s) => sum + s.commission, 0);
   const visible = showAll ? sales : sales.slice(0, 5);
 
+  const cell = "px-5 pb-4 pt-[18px]";
+  const label = "text-[12px] font-medium text-ink/60";
+  const big = "num mt-2.5 text-[34px] leading-none text-ink";
+
   return (
-    <div className="mt-9">
-      <h3 className="font-display text-[19px] font-medium text-ink">My sales</h3>
-
-      <div className="mt-3 grid grid-cols-2 gap-3">
-        <div className="rounded-[22px] border border-stone-200 bg-stone-50 p-4">
-          <div className="font-display text-[28px] font-semibold leading-none text-ink">{sales.length}</div>
-          <div className="mt-1.5 text-[9px] font-bold uppercase tracking-[0.1em] text-ink/40">Sales</div>
-        </div>
-        <div className="rounded-[22px] border border-brass/25 bg-brass/10 p-4">
-          <div className="font-display text-[28px] font-semibold leading-none text-ink">
-            {totalGaj.toLocaleString("en-IN", { maximumFractionDigits: 2 })}
-          </div>
-          <div className="mt-1.5 text-[9px] font-bold uppercase tracking-[0.1em] text-ink/40">Total Gaj</div>
-        </div>
+    <div className="mt-7">
+      <div className="flex items-center justify-between px-1.5">
+        <h3 className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink/60">My sales</h3>
+        {sales.length > 5 && (
+          <button onClick={() => setShowAll((v) => !v)} className="min-h-[36px] text-[13px] font-semibold text-crimson">
+            {showAll ? "Show less" : `View all ${sales.length}`}
+          </button>
+        )}
       </div>
-      <CommissionBalance employeeId={employee.id} earned={totalAmount} monthEarned={monthAmount} canConfirm />
 
-      <div className="mt-3 rounded-[22px] border border-violet-200 bg-violet-50/60 p-4">
-        <div className="font-display text-[28px] font-semibold leading-none text-ink">{formatINR(totalReceived)}</div>
-        <div className="mt-1.5 text-[9px] font-bold uppercase tracking-[0.1em] text-ink/40">Received from clients</div>
+      <div className="glass mt-1.5 overflow-hidden rounded-[26px]">
+        <div className="grid grid-cols-2 border-b border-ink/[0.08]">
+          <div className={`${cell} border-r border-ink/[0.08]`}>
+            <div className={label}>Sales</div>
+            <div className={big}>{sales.length}</div>
+          </div>
+          <div className={cell}>
+            <div className={label}>Total Gaj</div>
+            <div className={big}>{totalGaj.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</div>
+          </div>
+        </div>
+        <CommissionBalance employeeId={employee.id} earned={totalAmount} monthEarned={monthAmount} canConfirm glass />
+        <div className="flex items-center justify-between gap-3 px-5 py-4">
+          <span className="text-[14px] text-ink/60">Received from clients</span>
+          <span className="num whitespace-nowrap text-[19px] text-ink">{formatINR(totalReceived)}</span>
+        </div>
       </div>
 
       <div className="mt-3 space-y-2.5">
         {sales.length === 0 && (
-          <div className="rounded-2xl border border-ink/[0.06] bg-surface p-5 text-center text-[13px] text-ink/40">
+          <div className="glass rounded-3xl p-5 text-center text-[13px] text-ink/50">
             No sales yet. Sales your admin records for you will show up here.
           </div>
         )}
         {visible.map((s) => (
-          <div key={s.key} className="rounded-2xl border border-ink/[0.06] bg-surface p-4 shadow-soft">
+          <div key={s.key} className="glass rounded-3xl p-4">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="truncate text-[14.5px] font-semibold text-ink">{s.buyer_name || "—"}</span>
-                  {s.closed && <span className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">Closed</span>}
+                  <span className="truncate text-[15px] font-medium text-ink">{s.buyer_name || "—"}</span>
+                  {s.closed && <span className="shrink-0 rounded-full bg-crimson/10 px-2 py-0.5 text-[10px] font-semibold text-crimson-deep">Closed</span>}
                 </div>
                 {s.plots.map((p, i) => (
-                  <div key={i} className="mt-0.5 text-[12px] text-ink/50">{plotLabel(p)}</div>
+                  <div key={i} className="mt-0.5 text-[12px] text-ink/60">{plotLabel(p)}</div>
                 ))}
-                <div className="mt-1 text-[11px] text-ink/35">
+                <div className="mt-1 text-[11px] text-ink/45">
                   {formatDate(s.reviewed_at)}
                   {s.plots.length > 1 ? ` · ${s.plots.length} plots · ${formatGaj(s.totalGaj)}` : ""}
                 </div>
               </div>
               <div className="shrink-0 text-right">
-                <div className="text-[14px] font-semibold text-emerald-700">{formatINR(s.commission)}</div>
+                <div className="num whitespace-nowrap text-[17px] text-crimson">{formatINR(s.commission)}</div>
+                <div className="text-[10.5px] text-ink/45">commission</div>
               </div>
             </div>
             <button
               onClick={() => setOpenKey(openKey === s.key ? null : s.key)}
-              className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-violet-200 bg-violet-50 px-3 py-1 text-[11.5px] font-semibold text-violet-700"
+              className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-crimson/20 bg-crimson/[0.06] px-3 py-1 text-[11.5px] font-semibold text-crimson-deep"
             >
               {formatINR(s.received)} received{s.paymentCount > 0 ? ` · ${s.paymentCount} payment${s.paymentCount === 1 ? "" : "s"}` : ""}
-              <span className="text-violet-400">{openKey === s.key ? "▴" : "▾"}</span>
+              <span className="text-crimson/60">{openKey === s.key ? "▴" : "▾"}</span>
             </button>
             {openKey === s.key && <PaymentHistory sale={s} />}
           </div>
         ))}
-        {sales.length > 5 && (
-          <button onClick={() => setShowAll((v) => !v)} className="w-full py-2 text-center text-[12px] font-semibold text-stone-600">
-            {showAll ? "Show less" : `Show all ${sales.length} sales`}
-          </button>
-        )}
       </div>
     </div>
   );

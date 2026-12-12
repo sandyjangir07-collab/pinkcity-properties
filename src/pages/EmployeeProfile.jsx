@@ -135,15 +135,15 @@ export default function EmployeeProfile() {
         {isSelf && <WhatsAppOptIn employee={employee} onUpdated={() => { load(); setRefreshKey((k) => k + 1); }} />}
 
         {isAdmin && !isSelf && (
-          <div className="rounded-3xl border border-red-200 bg-red-50/60 p-5">
-            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-red-600 mb-1">Danger Zone</div>
-            <p className="text-xs text-red-700/70 mb-3.5 leading-relaxed">
+          <div className="rounded-3xl border border-crimson/20 bg-crimson/[0.06] p-5">
+            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-crimson mb-1">Danger Zone</div>
+            <p className="text-xs text-crimson-deep mb-3.5 leading-relaxed">
               Permanently remove this person — their profile, documents, and hierarchy links. This can&apos;t be undone. Use this for accidental self-registrations or anyone who shouldn&apos;t have access.
             </p>
             <button
               onClick={handleDeleteEmployee}
               disabled={deleting}
-              className="inline-flex items-center gap-2 rounded-full bg-red-600 text-white text-xs font-semibold px-4 py-2.5 disabled:opacity-50 active:scale-95 transition-transform"
+              className="inline-flex items-center gap-2 rounded-full bg-crimson text-white text-xs font-semibold px-4 py-2.5 disabled:opacity-50 active:scale-95 transition-transform"
             >
               <Trash2 className="w-3.5 h-3.5" />
               {deleting ? "Deleting…" : "Delete Employee"}

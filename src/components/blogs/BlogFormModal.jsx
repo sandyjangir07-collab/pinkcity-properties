@@ -212,7 +212,7 @@ export default function BlogFormModal({ target, onClose, onSaved }) {
           </div>
         </Field>
 
-        {err && <p className="text-sm text-red-600">{err}</p>}
+        {err && <p className="text-sm text-crimson">{err}</p>}
         <div className="grid grid-cols-2 gap-3">
           <button disabled={busy} onClick={() => submit(false)} className="text-sm font-medium text-ink/70 border border-ink/10 rounded-full py-3 disabled:opacity-50">
             {busy ? "Saving…" : "Save Draft"}

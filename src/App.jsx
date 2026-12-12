@@ -23,6 +23,7 @@ import Tasks from "./pages/Tasks";
 import Attendance from "./pages/Attendance";
 import Layouts3D from "./pages/Layouts3D";
 import Menu from "./pages/Menu";
+import Compass from "./pages/Compass";
 import Commissions from "./pages/Commissions";
 import ResalePlots from "./pages/ResalePlots";
 import ResalePlotDetail from "./pages/ResalePlotDetail";
@@ -55,6 +56,7 @@ export default function App() {
               <Route path="/attendance" element={<Attendance />} />
               <Route path="/calls" element={<Calls />} />
               <Route path="/schedule" element={<Schedule />} />
+              <Route path="/compass" element={<Compass />} />
               <Route path="/quotation" element={<Quotation />} />
               <Route
                 path="/performance"

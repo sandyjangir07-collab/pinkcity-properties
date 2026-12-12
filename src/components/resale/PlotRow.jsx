@@ -37,13 +37,13 @@ export default function PlotRow({ plot: p, thumb, isAdmin, selectMode, selected,
           <div className="flex items-center gap-1.5">
             <span className="truncate text-[14.5px] font-semibold text-ink">{p.scheme}</span>
             <span className="shrink-0 text-[14px] font-bold text-stone-600">· {p.plot_number}</span>
-            {p.featured && <Star className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-500" />}
-            {isAdmin && p.is_public && <Globe className="h-3.5 w-3.5 shrink-0 text-sky-600" />}
+            {p.featured && <Star className="h-3.5 w-3.5 shrink-0 fill-crimson text-crimson" />}
+            {isAdmin && p.is_public && <Globe className="h-3.5 w-3.5 shrink-0 text-crimson" />}
           </div>
           <div className="mt-0.5 line-clamp-2 break-words text-[12px] text-ink/50">
             {p.location} · {formatGaj(p.area_gaj)}{p.facing ? ` · ${p.facing}` : ""}{p.dimensions ? ` · ${p.dimensions}` : ""}
           </div>
-          <div className={`mt-0.5 text-[11px] ${stale ? "font-semibold text-amber-700" : "text-ink/35"}`}>
+          <div className={`mt-0.5 text-[11px] ${stale ? "font-semibold text-crimson-deep" : "text-ink/35"}`}>
             {confirmLabel(p)}{stale ? " · check it" : ""}
           </div>
         </Link>
@@ -79,13 +79,13 @@ export default function PlotRow({ plot: p, thumb, isAdmin, selectMode, selected,
             /Gaj
           </label>
           <div className="ml-auto flex items-center gap-1.5">
-            <button onClick={() => onPatch([p.id], { last_confirmed_at: new Date().toISOString() })} title="Still available" aria-label="Still available" className={`${iconBtn} ${stale ? "border-amber-300 bg-amber-50 text-amber-700" : "border-ink/10 text-ink/40"}`}>
+            <button onClick={() => onPatch([p.id], { last_confirmed_at: new Date().toISOString() })} title="Still available" aria-label="Still available" className={`${iconBtn} ${stale ? "border-crimson/20 bg-crimson/[0.06] text-crimson-deep" : "border-ink/10 text-ink/40"}`}>
               <Check className="h-4 w-4" />
             </button>
-            <button onClick={() => onPatch([p.id], { featured: !p.featured })} title="Plot of the week" aria-label="Plot of the week" className={`${iconBtn} ${p.featured ? "border-amber-300 bg-amber-50 text-amber-600" : "border-ink/10 text-ink/40"}`}>
+            <button onClick={() => onPatch([p.id], { featured: !p.featured })} title="Plot of the week" aria-label="Plot of the week" className={`${iconBtn} ${p.featured ? "border-crimson/20 bg-crimson/[0.06] text-crimson" : "border-ink/10 text-ink/40"}`}>
               <Star className={`h-4 w-4 ${p.featured ? "fill-current" : ""}`} />
             </button>
-            <button onClick={() => onPatch([p.id], { is_public: !p.is_public })} title={p.is_public ? "Public: tap to hide" : "Make public"} aria-label="Public on the website" className={`${iconBtn} ${p.is_public ? "border-sky-300 bg-sky-50 text-sky-700" : "border-ink/10 text-ink/40"}`}>
+            <button onClick={() => onPatch([p.id], { is_public: !p.is_public })} title={p.is_public ? "Public: tap to hide" : "Make public"} aria-label="Public on the website" className={`${iconBtn} ${p.is_public ? "border-crimson/20 bg-crimson/[0.06] text-crimson-deep" : "border-ink/10 text-ink/40"}`}>
               <Globe className="h-4 w-4" />
             </button>
             <button onClick={() => onShare(p)} aria-label="Share" className={`${iconBtn} border-ink/10 text-stone-700`}>

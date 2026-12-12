@@ -17,12 +17,12 @@ export const STATUS_TEXT = {
   lost: "Lost",
 };
 export const STATUS_DOT = {
-  new: "#3b82f6",
-  contacted: "#eab308",
-  visit_scheduled: "#f97316",
-  visit_done: "#a855f7",
-  negotiating: "#ef4444",
-  closed: "#22c55e",
+  new: "#F4B8CB",
+  contacted: "#EC8DAD",
+  visit_scheduled: "#DD5F88",
+  visit_done: "#C93066",
+  negotiating: "#B01F4F",
+  closed: "#8E1640",
   lost: "#1a1414",
 };
 export const SOURCE_LABELS = {

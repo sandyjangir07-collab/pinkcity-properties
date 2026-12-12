@@ -81,7 +81,7 @@ export default function BrochureSheet({ open, plot, onClose }) {
         {hasPlan && <Toggle checked={fullPlan} onChange={setFullPlan} title="Add the site plan at full size" hint="Puts the plan on its own page so every detail is easy to read" />}
         <Toggle checked={contact} onChange={setContact} title="Add my contact details" hint={name ? `${name}${mobile ? " · " + mobile : ""}` : "No name found on your profile"} />
       </div>
-      {err && <p role="alert" className="mt-3 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-[13px] text-red-700">{err}</p>}
+      {err && <p role="alert" className="mt-3 rounded-xl border border-crimson/20 bg-crimson/[0.06] px-4 py-2.5 text-[13px] text-crimson-deep">{err}</p>}
       <button onClick={make} disabled={busy} className="mt-4 min-h-[52px] w-full rounded-full bg-stone-600 text-[14.5px] font-semibold text-white disabled:opacity-50">
         {busy ? "Creating…" : "Create & Share PDF"}
       </button>

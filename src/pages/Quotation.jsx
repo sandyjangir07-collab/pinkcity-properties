@@ -162,7 +162,7 @@ export default function Quotation() {
             <span className="font-display text-[22px] text-stone-600">{formatINRQ(q.total)}</span>
           </div>
 
-          {err && <p className="text-sm text-red-600 mb-3">{err}</p>}
+          {err && <p className="text-sm text-crimson mb-3">{err}</p>}
 
           <div className="grid grid-cols-2 gap-3">
             <button onClick={handleDownload} disabled={downloading} className="text-sm font-medium text-ink/70 border border-ink/10 rounded-full py-3 disabled:opacity-50">

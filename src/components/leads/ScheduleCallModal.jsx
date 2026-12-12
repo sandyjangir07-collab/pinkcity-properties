@@ -85,7 +85,7 @@ export default function ScheduleCallModal({ target, onClose, onSaved }) {
         <Field label="Phone"><input className="field-input" value={form.phone} onChange={(e) => set("phone", e.target.value)} /></Field>
         <Field label="Date & Time *"><input className="field-input" type="datetime-local" value={form.datetime} onChange={(e) => set("datetime", e.target.value)} /></Field>
         <Field label="Notes"><textarea className="field-input min-h-[60px]" value={form.notes} onChange={(e) => set("notes", e.target.value)} /></Field>
-        {err && <p className="text-sm text-red-600">{err}</p>}
+        {err && <p className="text-sm text-crimson">{err}</p>}
         <Button disabled={busy} type="submit" className="w-full">{busy ? "Saving…" : target?.editId ? "Save New Date & Time" : "Schedule Call"}</Button>
       </form>
     </Sheet>

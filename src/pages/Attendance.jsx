@@ -116,7 +116,7 @@ function TeamToday() {
     <>
       <div className="mt-9"><SectionTitle action={<Pill tone={enrolled === data.emps.length ? "green" : "yellow"}>{enrolled} of {data.emps.length} have auto attendance on</Pill>}>Team today</SectionTitle></div>
       <Card className="!p-0 overflow-hidden">
-        <div className="border-b border-ink/[0.06] px-5 py-3 text-[11px] font-bold uppercase tracking-[0.14em] text-forest">Present · {present.length}</div>
+        <div className="border-b border-ink/[0.06] px-5 py-3 text-[11px] font-bold uppercase tracking-[0.14em] text-crimson">Present · {present.length}</div>
         {present.length === 0 && <div className="px-5 py-4 text-[13px] text-ink/45">Nobody marked yet.</div>}
         {present.map((e) => {
           const a = data.att[e.user_id];

@@ -4,7 +4,7 @@ import { NAV_LINKS } from "./navLinks";
 // daily shortcuts; everything else is reached from here (or the bottom tabs).
 
 export const MENU_CATEGORIES = [
-  { id: "daily", title: "Daily Work", caption: "Your day, follow-ups and site visits", paths: ["/today", "/attendance", "/calls", "/schedule"] },
+  { id: "daily", title: "Daily Work", caption: "Your day, follow-ups and site visits", paths: ["/today", "/attendance", "/calls", "/schedule", "/compass"] },
   { id: "sales", title: "Sales & Leads", caption: "Pipeline, quotes and closed deals", paths: ["/leads", "/quotation", "/sales"] },
   { id: "inventory", title: "Property Inventory", caption: "Listings, plots, tokens and resale", paths: ["/listings", "/plots", "/layouts", "/resale"] },
   { id: "money", title: "Money", caption: "Commissions and payouts", paths: ["/commissions", "/commission-slabs"] },
@@ -16,6 +16,7 @@ export const MODULE_INFO = {
   "/attendance": { desc: "Marked automatically when you reach the office or a site", keywords: "present check in check out geofence location hours" },
   "/calls": { desc: "How many calls you and the team made", keywords: "calls made daily count dial phone activity" },
   "/schedule": { desc: "Site visits and calls on the calendar", keywords: "site visit calendar appointments calls upcoming" },
+  "/compass": { desc: "Check which way a plot faces", keywords: "compass facing direction north east west south vastu site visit plot" },
   "/leads": { desc: "Lead pipeline, follow-ups and conversion", keywords: "pipeline enquiries clients follow-up site visit duplicate" },
   "/quotation": { desc: "Price quotes you can share as a PDF", keywords: "quote price cost pdf charges" },
   "/sales": { desc: "Every sale, plot and payment received", keywords: "sold deals ledger payments received plots" },
@@ -49,6 +50,7 @@ export const MODULE_TONE = {
   "/blogs": { bg: "bg-violet-100", text: "text-violet-600" },
   "/approvals": { bg: "bg-emerald-100", text: "text-emerald-600" },
   "/today": { bg: "bg-amber-100", text: "text-amber-700" },
+  "/compass": { bg: "bg-rose-100", text: "text-rose-600" },
 };
 
 // Categories with their modules resolved; admin-only modules are hidden for everyone else.

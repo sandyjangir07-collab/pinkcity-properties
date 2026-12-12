@@ -28,10 +28,10 @@ export default function WhatsAppOptIn({ employee, onUpdated }) {
   return (
     <Card>
       <div className="flex items-center gap-2 mb-1">
-        <MessageCircle className="w-4 h-4 text-emerald-600" />
+        <MessageCircle className="w-4 h-4 text-crimson" />
         <div className="font-display text-[19px] text-ink">WhatsApp Alerts</div>
         {isSet && (
-          <span className="inline-flex items-center gap-1 ml-auto text-[10px] font-bold uppercase tracking-wide text-emerald-700 bg-emerald-50 rounded-full px-2 py-0.5">
+          <span className="inline-flex items-center gap-1 ml-auto text-[10px] font-bold uppercase tracking-wide text-crimson bg-crimson/[0.06] rounded-full px-2 py-0.5">
             <Check className="w-2.5 h-2.5" /> Active
           </span>
         )}

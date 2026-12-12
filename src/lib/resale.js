@@ -8,10 +8,10 @@ export const BUCKET_PLANS = "resale-site-plans";
 export const BUCKET_OWNER_DOCS = "resale-owner-docs";
 
 export const RESALE_STATUS = {
-  available: { label: "Available", cls: "bg-emerald-100 text-emerald-800" },
-  reserved: { label: "Reserved", cls: "bg-amber-100 text-amber-800" },
+  available: { label: "Available", cls: "bg-crimson text-white" },
+  reserved: { label: "Reserved", cls: "bg-crimson/15 text-crimson-deep" },
   sold: { label: "Sold", cls: "bg-ink/10 text-ink/60" },
-  unavailable: { label: "Unavailable", cls: "bg-red-100 text-red-700" },
+  unavailable: { label: "Unavailable", cls: "border border-crimson/30 bg-white/60 text-crimson" },
 };
 
 export const FACINGS = ["East", "West", "North", "South", "North-East", "North-West", "South-East", "South-West"];

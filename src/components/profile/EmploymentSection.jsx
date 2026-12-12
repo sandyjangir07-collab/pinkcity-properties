@@ -148,7 +148,7 @@ function EditEmploymentModal({ open, onClose, employee, onSaved }) {
         <Field label="Joining Date">
           <input className="field-input" type="date" value={form.joining_date} onChange={(e) => set("joining_date", e.target.value)} />
         </Field>
-        {err && <p className="text-sm text-red-600">{err}</p>}
+        {err && <p className="text-sm text-crimson">{err}</p>}
         <Button disabled={busy} type="submit" className="w-full">{busy ? "Saving…" : "Save Changes"}</Button>
       </form>
     </Sheet>

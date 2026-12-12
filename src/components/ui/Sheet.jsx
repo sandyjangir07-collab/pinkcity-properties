@@ -19,7 +19,7 @@ export function Sheet({ open, onClose, children, maxWidth = "max-w-sm" }) {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 20, opacity: 0 }}
             transition={{ duration: 0.3, ease: EASE }}
-            className={`relative w-full ${maxWidth} bg-sand rounded-t-3xl sm:rounded-3xl p-7 pt-14 max-h-[90vh] overflow-y-auto`}
+            className={`relative w-full ${maxWidth} bg-[#FDF6F8] rounded-t-3xl sm:rounded-3xl p-7 pt-14 max-h-[90vh] overflow-y-auto`}
           >
             <div className="w-10 h-1 rounded-full bg-ink/15 mx-auto absolute top-2.5 left-1/2 -translate-x-1/2 sm:hidden" />
             <button

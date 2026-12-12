@@ -17,14 +17,14 @@ import { plotLabel } from "../lib/sales";
 
 // Each associate gets a consistent colour (avatar + accent bar).
 const TONES = [
-  { chip: "bg-rose-100 text-rose-700", bar: "bg-rose-400" },
-  { chip: "bg-sky-100 text-sky-700", bar: "bg-sky-400" },
-  { chip: "bg-amber-100 text-amber-700", bar: "bg-amber-400" },
-  { chip: "bg-emerald-100 text-emerald-700", bar: "bg-emerald-400" },
-  { chip: "bg-violet-100 text-violet-700", bar: "bg-violet-400" },
-  { chip: "bg-teal-100 text-teal-700", bar: "bg-teal-400" },
-  { chip: "bg-indigo-100 text-indigo-700", bar: "bg-indigo-400" },
-  { chip: "bg-orange-100 text-orange-700", bar: "bg-orange-400" },
+  { chip: "bg-crimson/10 text-crimson-deep", bar: "bg-crimson" },
+  { chip: "bg-[#F1CBD7]/70 text-[#96284E]", bar: "bg-[#E36E92]" },
+  { chip: "bg-crimson/[0.06] text-crimson", bar: "bg-crimson/60" },
+  { chip: "bg-[#FAD9E1] text-[#8E1640]", bar: "bg-[#FC8EAC]" },
+  { chip: "bg-crimson/15 text-crimson-deep", bar: "bg-[#C43868]" },
+  { chip: "bg-[#F9E8EE] text-[#B01F4F]", bar: "bg-[#D95A86]" },
+  { chip: "bg-[#F1CBD7]/50 text-crimson", bar: "bg-crimson/40" },
+  { chip: "bg-crimson/10 text-[#96284E]", bar: "bg-[#96284E]" },
 ];
 function toneFor(name) {
   let h = 0;
@@ -51,12 +51,12 @@ function plotGroups(plots) {
   return [...map.entries()];
 }
 
-function Tile({ label, value, Icon, className }) {
+function Tile({ label, value, Icon, className = "", accent = false }) {
   return (
-    <div className={`relative overflow-hidden rounded-2xl p-4 text-white shadow-lift ${className}`}>
-      <Icon className="absolute -right-1 -top-1 h-14 w-14 opacity-[0.13]" />
-      <div className="font-display text-[22px] font-semibold leading-none lg:text-[28px]">{value}</div>
-      <div className="mt-2 text-[10px] font-bold uppercase tracking-[0.14em] text-white/70">{label}</div>
+    <div className={`glass relative overflow-hidden rounded-[22px] p-4 ${className}`}>
+      <Icon className="absolute -right-1 -top-1 h-14 w-14 text-crimson opacity-[0.08]" />
+      <div className={`num text-[26px] leading-none lg:text-[30px] ${accent ? "text-crimson" : "text-ink"}`}>{value}</div>
+      <div className="mt-2 text-[11px] font-medium text-ink/60">{label}</div>
     </div>
   );
 }
@@ -105,7 +105,7 @@ function Associate({ name }) {
 function ReceivedButton({ s, onPay, compact }) {
   if (compact) {
     return (
-      <button onClick={() => onPay(s)} className="inline-flex items-center gap-1.5 rounded-full border border-violet-200 bg-violet-50 px-3 py-1 text-[11.5px] font-semibold text-violet-700 active:scale-95">
+      <button onClick={() => onPay(s)} className="inline-flex items-center gap-1.5 rounded-full border border-crimson/20 bg-crimson/[0.06] px-3 py-1 text-[11.5px] font-semibold text-crimson-deep active:scale-95">
         <Wallet className="h-3 w-3" />
         {s.paymentCount > 0 ? `${formatINR(s.received)} received · ${s.paymentCount}` : "Add payment"}
       </button>
@@ -113,8 +113,8 @@ function ReceivedButton({ s, onPay, compact }) {
   }
   return (
     <button onClick={() => onPay(s)} className="group text-left">
-      <div className={`text-[14px] font-bold ${s.paymentCount > 0 ? "text-violet-700" : "text-ink/25"}`}>{s.paymentCount > 0 ? formatINR(s.received) : "—"}</div>
-      <div className="text-[10.5px] text-ink/35 group-hover:text-violet-600">
+      <div className={`text-[14px] font-bold ${s.paymentCount > 0 ? "text-crimson-deep" : "text-ink/25"}`}>{s.paymentCount > 0 ? formatINR(s.received) : "—"}</div>
+      <div className="text-[10.5px] text-ink/35 group-hover:text-crimson">
         {s.paymentCount > 0 ? `${s.paymentCount} payment${s.paymentCount === 1 ? "" : "s"}` : "Add payment"}
       </div>
     </button>
@@ -123,7 +123,7 @@ function ReceivedButton({ s, onPay, compact }) {
 
 function ClosedBadge({ s }) {
   if (!s.closed) return null;
-  return <span className="ml-2 shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 align-middle text-[10px] font-bold text-emerald-700">✓ Closed</span>;
+  return <span className="ml-2 shrink-0 rounded-full bg-crimson/10 px-2 py-0.5 align-middle text-[10px] font-bold text-crimson">✓ Closed</span>;
 }
 
 function PhoneCell({ s, editingKey, setEditingKey, phoneDraft, setPhoneDraft, savePhone }) {
@@ -152,13 +152,13 @@ function PhoneCell({ s, editingKey, setEditingKey, phoneDraft, setPhoneDraft, sa
 function Actions({ s, onEdit, onDelete, onPay }) {
   return (
     <div className="flex items-center gap-1.5">
-      <button onClick={() => onPay(s)} aria-label="Payments" title="Payments received" className="flex h-8 w-8 items-center justify-center rounded-full border border-violet-200 bg-violet-50 text-violet-600 transition hover:bg-violet-100 active:scale-95">
+      <button onClick={() => onPay(s)} aria-label="Payments" title="Payments received" className="flex h-8 w-8 items-center justify-center rounded-full border border-crimson/20 bg-crimson/[0.06] text-crimson transition hover:bg-crimson/10 active:scale-95">
         <Wallet className="h-3.5 w-3.5" />
       </button>
       <button onClick={() => onEdit(s)} aria-label="Edit sale" title="Edit" className="flex h-8 w-8 items-center justify-center rounded-full border border-ink/10 text-ink/55 transition hover:border-stone-300 hover:bg-stone-50 hover:text-stone-700 active:scale-95">
         <Pencil className="h-3.5 w-3.5" />
       </button>
-      <button onClick={() => onDelete(s)} aria-label="Delete sale" title="Delete" className="flex h-8 w-8 items-center justify-center rounded-full border border-red-100 bg-red-50 text-red-500 transition hover:bg-red-100 active:scale-95">
+      <button onClick={() => onDelete(s)} aria-label="Delete sale" title="Delete" className="flex h-8 w-8 items-center justify-center rounded-full border border-crimson/20 bg-crimson/[0.06] text-crimson transition hover:bg-crimson/10 active:scale-95">
         <Trash2 className="h-3.5 w-3.5" />
       </button>
     </div>
@@ -336,11 +336,11 @@ export default function Sales() {
 
       {/* Summary band */}
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <Tile label="Sales" value={filtered.length} Icon={Receipt} className="bg-gradient-to-br from-stone-500 to-stone-700" />
-        <Tile label="Total plots" value={totalPlots} Icon={LayoutGrid} className="bg-gradient-to-br from-brass to-[#8f6a2c]" />
-        <Tile label="Total Gaj" value={totalGaj.toLocaleString("en-IN", { maximumFractionDigits: 2 })} Icon={Ruler} className="bg-gradient-to-br from-jali to-[#34505a]" />
-        <Tile label="Commission" value={formatINR(totalCommission)} Icon={BadgeIndianRupee} className="bg-gradient-to-br from-emerald-500 to-emerald-700" />
-        <Tile label="Received" value={formatINR(totalReceived)} Icon={Wallet} className="col-span-2 bg-gradient-to-br from-violet-500 to-violet-700 lg:col-span-1" />
+        <Tile label="Sales" value={filtered.length} Icon={Receipt} />
+        <Tile label="Total plots" value={totalPlots} Icon={LayoutGrid} />
+        <Tile label="Total Gaj" value={totalGaj.toLocaleString("en-IN", { maximumFractionDigits: 2 })} Icon={Ruler} />
+        <Tile label="Commission" value={formatINR(totalCommission)} Icon={BadgeIndianRupee} accent />
+        <Tile label="Received" value={formatINR(totalReceived)} Icon={Wallet} className="col-span-2 lg:col-span-1" />
       </div>
 
       {/* Filters */}
@@ -399,8 +399,8 @@ export default function Sales() {
               <div className="text-[11.5px] text-ink/45">
                 <b className="font-semibold text-ink/70">{g.sales.length}</b> sales · <b className="font-semibold text-ink/70">{g.plots}</b> plots ·{" "}
                 <b className="font-semibold text-ink/70">{g.gaj.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</b> Gaj ·{" "}
-                <b className="font-semibold text-emerald-700">{formatINR(g.commission)}</b> ·{" "}
-                <b className="font-semibold text-violet-700">{formatINR(g.received)}</b> received
+                <b className="font-semibold text-crimson">{formatINR(g.commission)}</b> ·{" "}
+                <b className="font-semibold text-crimson-deep">{formatINR(g.received)}</b> received
               </div>
             </div>
 
@@ -425,7 +425,7 @@ export default function Sales() {
                       </div>
                       <Associate name={s.associate_name} />
                       <div>
-                        <div className="text-[14px] font-bold text-emerald-700">{formatINR(s.commission)}</div>
+                        <div className="text-[14px] font-bold text-crimson">{formatINR(s.commission)}</div>
                         {s.is_manual && <div className="text-[10.5px] text-ink/35">added manually</div>}
                       </div>
                       <ReceivedButton s={s} onPay={(x) => setPayKey(x.key)} />
@@ -447,7 +447,7 @@ export default function Sales() {
                       <div className="flex items-center justify-between gap-3 border-t border-ink/[0.05] pt-2.5">
                         <Associate name={s.associate_name} />
                         <div className="shrink-0 text-right">
-                          <span className="text-[14px] font-bold text-emerald-700">{formatINR(s.commission)}</span>
+                          <span className="text-[14px] font-bold text-crimson">{formatINR(s.commission)}</span>
                           {s.totalGaj > 0 && <span className="ml-2 text-[11px] font-medium text-ink/40">{formatGaj(s.totalGaj)}</span>}
                         </div>
                       </div>
@@ -477,7 +477,7 @@ export default function Sales() {
               <div className="text-ink/45">Associate: {deleteTarget.associate_name || "—"}</div>
             </div>
             {deleteTarget.paymentCount > 0 && (
-              <div className="mt-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-700">
+              <div className="mt-3 rounded-xl border border-crimson/20 bg-crimson/[0.06] px-4 py-3 text-[13px] text-crimson-deep">
                 This also deletes <b>{deleteTarget.paymentCount} recorded payment{deleteTarget.paymentCount === 1 ? "" : "s"}</b> totalling <b>{formatINR(deleteTarget.received)}</b>.
               </div>
             )}
@@ -487,7 +487,7 @@ export default function Sales() {
                 <span>Also mark the plot{deleteTarget.plots.filter((p) => p.unitId).length > 1 ? "s" : ""} Available again</span>
               </label>
             )}
-            <button disabled={deleting} onClick={confirmDelete} className="mt-5 w-full rounded-full border border-red-200 bg-red-50 py-3 text-sm font-semibold text-red-600 disabled:opacity-50">
+            <button disabled={deleting} onClick={confirmDelete} className="mt-5 w-full rounded-full border border-crimson/20 bg-crimson/[0.06] py-3 text-sm font-semibold text-crimson disabled:opacity-50">
               {deleting ? "Deleting…" : "Delete sale"}
             </button>
             <button disabled={deleting} onClick={() => setDeleteTarget(null)} className="mt-3 w-full rounded-full border border-ink/10 py-3 text-sm font-medium text-ink/60">

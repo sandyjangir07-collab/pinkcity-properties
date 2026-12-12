@@ -201,8 +201,8 @@ export default function Performance() {
 
 
 function MiniStat({ n, label, tone }) {
-  const bg = tone === "green" ? "bg-emerald-50" : tone === "jali" ? "bg-jali-50" : tone === "brass" ? "bg-brass/10" : "bg-stone-50";
-  const text = tone === "green" ? "text-emerald-600" : tone === "jali" ? "text-jali" : tone === "brass" ? "text-brass" : "text-ink";
+  const bg = tone === "green" ? "bg-crimson/[0.06]" : tone === "jali" ? "bg-crimson/[0.06]" : tone === "brass" ? "bg-crimson/10" : "bg-stone-50";
+  const text = tone === "green" ? "text-crimson" : tone === "jali" ? "text-crimson" : tone === "brass" ? "text-crimson" : "text-ink";
   return (
     <div className={`text-center ${bg} rounded-xl py-2`}>
       <div className={`font-display text-[17px] ${text}`}>{n}</div>

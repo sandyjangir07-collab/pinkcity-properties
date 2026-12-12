@@ -138,7 +138,7 @@ export default function VoiceMic({ onText }) {
         aria-pressed={listening}
         aria-label={listening ? "Stop voice typing" : "Speak your note"}
         className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-[13px] font-semibold transition-all active:scale-95 ${
-          listening ? "bg-red-500 text-white" : "border border-ink/10 bg-white text-crimson"
+          listening ? "bg-crimson text-white" : "border border-ink/10 bg-white text-crimson"
         }`}
       >
         {listening ? <Square className="h-3.5 w-3.5 fill-current" /> : <Mic className="h-4 w-4" />}
@@ -160,7 +160,7 @@ export default function VoiceMic({ onText }) {
         ))}
       </div>
       {listening && (
-        <span className="min-w-0 basis-full text-[12px] text-red-600" aria-live="polite">
+        <span className="min-w-0 basis-full text-[12px] text-crimson" aria-live="polite">
           Listening… <span className="text-ink/50">{interim}</span>
         </span>
       )}

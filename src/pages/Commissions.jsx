@@ -7,18 +7,18 @@ import { summarize } from "../lib/payouts";
 import { BrandedLoader } from "../components/ui/BrandedLoader";
 import PayoutSheet from "../components/commissions/PayoutSheet";
 
-const TONES = ["bg-rose-100 text-rose-700", "bg-sky-100 text-sky-700", "bg-amber-100 text-amber-700", "bg-emerald-100 text-emerald-700", "bg-violet-100 text-violet-700", "bg-teal-100 text-teal-700", "bg-indigo-100 text-indigo-700", "bg-orange-100 text-orange-700"];
+const TONES = ["bg-crimson/10 text-crimson-deep", "bg-[#F1CBD7]/70 text-[#96284E]", "bg-crimson/[0.06] text-crimson", "bg-[#FAD9E1] text-[#8E1640]", "bg-crimson/15 text-crimson-deep", "bg-[#F9E8EE] text-[#B01F4F]", "bg-[#F1CBD7]/50 text-crimson", "bg-crimson/10 text-[#96284E]"];
 const tone = (name) => {
   let h = 0;
   for (const c of String(name || "?")) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return TONES[h % TONES.length];
 };
 
-function SummaryTile({ label, value, className, base, fit }) {
+function SummaryTile({ label, value, className = "", base, fit, accent = "text-ink" }) {
   return (
-    <div className={`rounded-2xl p-4 text-white shadow-lift ${className}`}>
-      <div className="whitespace-nowrap font-display font-semibold leading-none lg:text-[28px]" style={{ fontSize: fitFont(value, base, fit) }}>{value}</div>
-      <div className="mt-2.5 text-[10px] font-bold uppercase tracking-[0.14em] text-white/75">{label}</div>
+    <div className={`glass rounded-[22px] p-4 ${className}`}>
+      <div className={`num whitespace-nowrap leading-none lg:text-[28px] ${accent}`} style={{ fontSize: fitFont(value, base, fit) }}>{value}</div>
+      <div className="mt-2.5 text-[11px] font-medium text-ink/60">{label}</div>
     </div>
   );
 }
@@ -84,15 +84,15 @@ export default function Commissions() {
       <p className="mt-2 text-[13.5px] text-ink/50">What each associate has earned, what you've paid, and what's still due.</p>
 
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-3">
-        <SummaryTile label="Total earned" value={formatINRCompact(totals.earned)} className="col-span-2 bg-gradient-to-br from-stone-500 to-stone-700 lg:col-span-1" base={28} fit={14} />
-        <SummaryTile label="Total paid" value={formatINRCompact(totals.paid)} className="bg-gradient-to-br from-emerald-500 to-emerald-700" base={24} fit={10} />
-        <SummaryTile label="Still due" value={formatINRCompact(Math.max(totals.due, 0))} className="bg-gradient-to-br from-amber-500 to-orange-600" base={24} fit={10} />
+        <SummaryTile label="Total earned" value={formatINRCompact(totals.earned)} className="col-span-2 lg:col-span-1" accent="text-crimson" base={28} fit={14} />
+        <SummaryTile label="Total paid" value={formatINRCompact(totals.paid)} base={24} fit={10} />
+        <SummaryTile label="Still due" value={formatINRCompact(Math.max(totals.due, 0))} accent="text-crimson-deep" base={24} fit={10} />
       </div>
 
       {(awaitingCount > 0 || disputedCount > 0) && (
-        <div className="mt-4 space-y-1 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px]">
-          {disputedCount > 0 && <div className="font-semibold text-red-600">{disputedCount} payout{disputedCount === 1 ? "" : "s"} reported as not received. Check the associate's card below.</div>}
-          {awaitingCount > 0 && <div className="text-amber-800">{awaitingCount} payout{awaitingCount === 1 ? " is" : "s are"} waiting for the associate to confirm.</div>}
+        <div className="mt-4 space-y-1 rounded-2xl border border-crimson/20 bg-crimson/[0.06] px-4 py-3 text-[13px]">
+          {disputedCount > 0 && <div className="font-semibold text-crimson">{disputedCount} payout{disputedCount === 1 ? "" : "s"} reported as not received. Check the associate's card below.</div>}
+          {awaitingCount > 0 && <div className="text-crimson-deep">{awaitingCount} payout{awaitingCount === 1 ? " is" : "s are"} waiting for the associate to confirm.</div>}
         </div>
       )}
 
@@ -110,8 +110,8 @@ export default function Commissions() {
                   <div className="truncate text-[15px] font-semibold text-ink">{r.name}</div>
                   <div className="text-[11.5px] text-ink/40">{r.deals.length} plot{r.deals.length === 1 ? "" : "s"} · {r.payouts.length} payout{r.payouts.length === 1 ? "" : "s"}</div>
                   <div className="mt-1 flex flex-wrap gap-1.5">
-                    {r.payouts.some((p) => p.status === "disputed") && <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-700">Not received</span>}
-                    {r.payouts.some((p) => p.status === "pending") && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">Awaiting confirmation</span>}
+                    {r.payouts.some((p) => p.status === "disputed") && <span className="rounded-full bg-crimson px-2 py-0.5 text-[10px] font-bold text-white">Not received</span>}
+                    {r.payouts.some((p) => p.status === "pending") && <span className="rounded-full bg-crimson/10 px-2 py-0.5 text-[10px] font-bold text-crimson-deep">Awaiting confirmation</span>}
                   </div>
                 </div>
                 <button onClick={() => setOpenId(r.id)} className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full bg-stone-600 px-4 text-[12.5px] font-semibold text-white active:scale-95">
@@ -120,11 +120,11 @@ export default function Commissions() {
               </div>
               <div className="mt-3 grid grid-cols-3 gap-2 text-[12px]">
                 <div><span className="block text-[9.5px] font-bold uppercase tracking-[0.08em] text-ink/35">Earned</span><b className="text-[14px] text-ink">{formatINR(r.earned)}</b></div>
-                <div><span className="block text-[9.5px] font-bold uppercase tracking-[0.08em] text-ink/35">Paid</span><b className="text-[14px] text-emerald-700">{formatINR(r.paid)}</b></div>
-                <div><span className="block text-[9.5px] font-bold uppercase tracking-[0.08em] text-ink/35">{r.due < 0 ? "Advance" : "Still due"}</span><b className={`text-[14px] ${r.due > 0 ? "text-amber-700" : "text-ink/60"}`}>{formatINR(Math.abs(r.due))}</b></div>
+                <div><span className="block text-[9.5px] font-bold uppercase tracking-[0.08em] text-ink/35">Paid</span><b className="num text-[15px] text-ink">{formatINR(r.paid)}</b></div>
+                <div><span className="block text-[9.5px] font-bold uppercase tracking-[0.08em] text-ink/35">{r.due < 0 ? "Advance" : "Still due"}</span><b className={`num text-[15px] ${r.due > 0 ? "text-crimson" : "text-ink/60"}`}>{formatINR(Math.abs(r.due))}</b></div>
               </div>
               <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-ink/[0.07]" aria-label={`${pct}% paid`}>
-                <div className="h-full rounded-full bg-emerald-500" style={{ width: `${pct}%` }} />
+                <div className="h-full rounded-full bg-crimson" style={{ width: `${pct}%` }} />
               </div>
             </div>
           );

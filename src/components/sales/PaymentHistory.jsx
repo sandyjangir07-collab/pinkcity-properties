@@ -6,9 +6,9 @@ import { plotLabel } from "../../lib/sales";
 export default function PaymentHistory({ sale }) {
   const anyPayments = sale.plots.some((p) => (p.payments || []).length > 0);
   return (
-    <div className="mt-3 space-y-3 rounded-xl border border-violet-100 bg-violet-50/50 p-3">
+    <div className="mt-3 space-y-3 rounded-xl border border-crimson/15 bg-white/60 p-3">
       {sale.closed && (
-        <div className="rounded-lg bg-emerald-100/70 px-3 py-2 text-[12px] font-semibold text-emerald-800">
+        <div className="rounded-lg bg-crimson/10 px-3 py-2 text-[12px] font-semibold text-crimson-deep">
           ✓ Payment complete — sale closed{sale.closedAt ? ` on ${formatDate(sale.closedAt)}` : ""}.
         </div>
       )}
@@ -17,7 +17,7 @@ export default function PaymentHistory({ sale }) {
         <div key={p.rowId || i}>
           <div className="flex items-baseline justify-between gap-3">
             <span className="text-[12px] font-semibold text-ink">{plotLabel(p)}</span>
-            <span className="shrink-0 text-[12px] font-bold text-violet-700">{formatINR(p.received || 0)} received</span>
+            <span className="shrink-0 text-[12px] font-bold text-crimson">{formatINR(p.received || 0)} received</span>
           </div>
           {(p.payments || []).map((pay) => (
             <div key={pay.id} className="mt-1 flex items-baseline justify-between gap-3 text-[11.5px] text-ink/55">

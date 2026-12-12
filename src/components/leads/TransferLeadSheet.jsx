@@ -61,9 +61,9 @@ export default function TransferLeadSheet({ open, lead, onClose, onDone }) {
       </div>
 
       {sharedWith && (
-        <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-ochre/30 bg-ochre/10 px-4 py-3">
+        <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-crimson/30 bg-crimson/10 px-4 py-3">
           <span className="text-[13px] text-ink/70">Currently shared with <b className="font-semibold text-ink">{sharedWith}</b></span>
-          <button onClick={stop} disabled={stopping} className="shrink-0 rounded-full border border-red-200 bg-white px-3.5 py-2 text-[12px] font-semibold text-red-600 disabled:opacity-50">
+          <button onClick={stop} disabled={stopping} className="shrink-0 rounded-full border border-crimson/20 bg-white px-3.5 py-2 text-[12px] font-semibold text-crimson disabled:opacity-50">
             {stopping ? "Stopping…" : "Stop sharing"}
           </button>
         </div>
