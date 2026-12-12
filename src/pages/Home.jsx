@@ -1,12 +1,11 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Phone, CalendarDays, MapPinned, ChevronRight, Receipt, CheckCircle2 } from "lucide-react";
+import { Phone, CalendarDays, MapPinned, ChevronRight, Receipt } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import { useTaskCounts } from "../hooks/useTaskCounts";
 import { useMyCalls } from "../hooks/useMyCalls";
 import { DAILY_CALL_TARGET } from "../lib/calls";
-import { actionItems } from "../lib/taskItems";
 import NotRegistered from "./NotRegistered";
 import PendingApprovalNotice from "./PendingApprovalNotice";
 import MySalesCard from "../components/sales/MySalesCard";
@@ -19,13 +18,17 @@ import Rise, { intro } from "../components/motion/Rise";
 // (Listings and Plots & Tokens are under Property Inventory).
 function Tile({ to, label, sub, Icon, n }) {
   return (
-    <Link to={to} className="glass flex h-[88px] flex-col justify-between rounded-3xl px-4 pb-3.5 pt-[13px] transition-transform active:scale-[0.97]">
-      <span className="flex items-start justify-between">
-        <span className="pink-disc flex h-[34px] w-[34px] items-center justify-center rounded-full"><Icon aria-hidden className="h-[17px] w-[17px]" strokeWidth={1.9} /></span>
-        <CountUp value={n} rollKey={`tile-${label}`} className="num text-[30px] leading-none text-ink" />
+    <Link to={to} className="group flex h-[156px] flex-col overflow-hidden rounded-[28px] border border-white/90 bg-white/90 shadow-[0_20px_32px_-20px_rgba(142,22,64,0.7)] transition-transform active:scale-[0.97]">
+      <span className="flex h-[92px] items-center justify-between bg-gradient-to-br from-[#CF3B6F] via-[#A81D4C] to-[#8E1640] px-4 text-[#FBF6EE]">
+        <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/35 bg-white/20"><Icon aria-hidden className="h-5 w-5" strokeWidth={1.9} /></span>
+        <CountUp value={n} rollKey={`tile-${label}`} className="num text-[46px] leading-none tracking-[-0.035em]" />
       </span>
-      <span className="text-[15px] font-medium leading-none text-ink">
-        {label} <span className="text-[12px] font-normal text-ink/60">{sub}</span>
+      <span aria-hidden className="h-[3px] bg-gradient-to-r from-[#F6DE8D] via-[#C9962A] to-[#F3D777]" />
+      <span className="flex flex-1 items-center justify-between px-4">
+        <span className="text-[17px] font-semibold leading-none text-ink">
+          {label} <span className="text-[12.5px] font-normal text-ink/60">{sub}</span>
+        </span>
+        <ChevronRight aria-hidden className="h-[18px] w-[18px] text-crimson" strokeWidth={2.4} />
       </span>
     </Link>
   );
@@ -66,59 +69,6 @@ function CallsTile({ calls, wide }) {
   );
 }
 
-const SEG = ["bg-crimson", "bg-crimson/55", "bg-crimson/25", "bg-crimson/10"];
-
-function Attention({ total, items }) {
-  const top = items.slice(0, 3);
-  const restN = items.slice(3).reduce((s, i) => s + i.n, 0);
-  const segs = [...top.map((i) => ({ n: i.n, label: `${i.n} ${i.label.toLowerCase()}` })), ...(restN ? [{ n: restN, label: `${restN} other` }] : [])];
-
-  if (total === 0) {
-    return (
-      <Link to="/tasks" className="glass mt-[18px] flex items-center gap-3.5 rounded-[28px] px-5 py-4 transition-transform active:scale-[0.99]">
-        <span className="pink-disc flex h-11 w-11 shrink-0 items-center justify-center rounded-full"><CheckCircle2 className="h-5 w-5" /></span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-medium text-ink">You're all caught up</span>
-          <span className="block text-[12px] text-ink/60">Nothing needs your attention right now.</span>
-        </span>
-        <ChevronRight className="h-[18px] w-[18px] shrink-0 text-crimson" strokeWidth={2.2} />
-      </Link>
-    );
-  }
-  return (
-    <Link to="/tasks" className="glass mt-[18px] block rounded-[28px] bg-gradient-to-br from-white/85 to-[#F9E2EB]/80 px-5 pb-4 pt-3.5 transition-transform active:scale-[0.99]">
-      <span className="flex items-center gap-3.5">
-        <CountUp value={total} rollKey="attention" duration={1.3} className="num text-[54px] leading-none tracking-[-0.035em] text-crimson" />
-        <span className="min-w-0 flex-1 text-[15px] font-medium leading-tight text-ink">
-          thing{total === 1 ? "" : "s"} need{total === 1 ? "s" : ""}
-          <br />your attention
-        </span>
-        <span className="pink-disc flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full"><ChevronRight className="h-[17px] w-[17px]" strokeWidth={2.2} /></span>
-      </span>
-      <span className="mt-3.5 flex h-1.5 gap-[3px]" aria-hidden>
-        {segs.map((s, i) => (
-          <motion.span
-            key={i}
-            className={`${SEG[i]} first:rounded-l-full last:rounded-r-full`}
-            style={{ flex: s.n, originX: 0 }}
-            initial={intro.done ? false : { scaleX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ duration: 0.7, delay: 0.35 + i * 0.12, ease: [0.2, 0.7, 0.2, 1] }}
-          />
-        ))}
-      </span>
-      <span className="mt-2.5 flex flex-wrap gap-x-3.5 gap-y-1 text-[11.5px] text-ink/60">
-        {segs.map((s, i) => (
-          <span key={i} className="inline-flex items-center gap-1.5">
-            <span className={`h-[7px] w-[7px] rounded-full ${SEG[i]}`} />
-            {s.label}
-          </span>
-        ))}
-      </span>
-    </Link>
-  );
-}
-
 function Dashboard() {
   const { profile, isAdmin, employee } = useAuth();
   const { counts } = useTaskCounts();
@@ -127,8 +77,6 @@ function Dashboard() {
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   const firstName = (profile?.full_name || "").split(" ")[0] || "there";
-  const items = actionItems(counts, isAdmin);
-  const total = counts?.actionTotal || 0;
   const due = counts ? (counts.followupsToday || 0) + (counts.overdue || 0) : undefined;
 
   // The entrance plays once per session; later visits to Home appear at once.
@@ -148,13 +96,11 @@ function Dashboard() {
         </h1>
       </Rise>
 
-      {counts && <Rise delay={0.08}><Attention total={total} items={items} /></Rise>}
-
-      <div className="mt-3 grid grid-cols-2 gap-2.5">
-        <Rise delay={0.2}><Tile to="/leads" label="Leads" sub="new" Icon={Phone} n={counts?.newLeads} /></Rise>
-        <Rise delay={0.26}><Tile to="/today" label="Today" sub="due" Icon={CalendarDays} n={due} /></Rise>
-        <Rise delay={0.32}><Tile to={isAdmin ? "/sales" : `/employees/${employee?.id}`} label="Sales" sub="this month" Icon={Receipt} n={counts?.soldThisMonth} /></Rise>
-        <Rise delay={0.38}><Tile to="/resale" label="Resale" sub="available" Icon={MapPinned} n={counts?.availableResale} /></Rise>
+      <div className="mt-[18px] grid grid-cols-2 gap-2.5">
+        <Rise delay={0.1}><Tile to="/leads" label="Leads" sub="new" Icon={Phone} n={counts?.newLeads} /></Rise>
+        <Rise delay={0.16}><Tile to="/today" label="Today" sub="due" Icon={CalendarDays} n={due} /></Rise>
+        <Rise delay={0.22}><Tile to={isAdmin ? "/sales" : `/employees/${employee?.id}`} label="Sales" sub="this month" Icon={Receipt} n={counts?.soldThisMonth} /></Rise>
+        <Rise delay={0.28}><Tile to="/resale" label="Resale" sub="available" Icon={MapPinned} n={counts?.availableResale} /></Rise>
       </div>
 
       {/* Today at a glance */}
